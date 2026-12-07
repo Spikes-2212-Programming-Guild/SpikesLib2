@@ -38,15 +38,17 @@ publishing {
 }
 
 dependencies {
-    implementation group: 'com.ctre.phoenix6', name: 'wpiapi-java', version: '25.2.1'
-    implementation group: 'edu.wpi.first.ntcore', name: 'ntcore-java', version: '2025.1.1'
-    implementation group: 'edu.wpi.first.wpilibNewCommands', name: 'wpilibNewCommands-java', version: '2025.1.1'
-    implementation group: 'edu.wpi.first.wpilibj', name: 'wpilibj-java', version: '2025.1.1'
-    implementation group: 'edu.wpi.first.cameraserver', name: 'cameraserver-java', version: '2025.1.1'
-    implementation group: 'edu.wpi.first.wpiutil', name: 'wpiutil-java', version: '2025.1.1'
-    implementation group: 'edu.wpi.first.wpimath', name: 'wpimath-java', version: '2025.1.1'
-    implementation group: 'edu.wpi.first.wpiunits', name: 'wpiunits-java', version: '2025.1.1'
-    implementation group: 'com.revrobotics.frc', name: 'REVLib-java', version: '2025.0.2'
-    implementation group: 'com.ctre.phoenix', name: 'api-java', version: '5.35.1'
-    implementation group: 'com.ctre.phoenix', name: 'wpiapi-java', version: '5.35.1'
+    dependencies {
+        implementation "com.ctre.phoenix6:wpiapi-java:26.1.3"
+        implementation "com.ctre.phoenix:api-java:5.36.0"
+        implementation "com.ctre.phoenix:wpiapi-java:5.36.0"
+        implementation "edu.wpi.first.ntcore:ntcore-java:2026.1.1"
+        implementation "edu.wpi.first.wpiutil:wpiutil-java:2026.1.1"
+        implementation "edu.wpi.first.wpilibNewCommands:wpilibNewCommands-java:2026.1.1"
+        implementation "edu.wpi.first.wpilibj:wpilibj-java:2026.1.1"
+        implementation "edu.wpi.first.cameraserver:cameraserver-java:2026.1.1"
+        implementation "edu.wpi.first.wpimath:wpimath-java:2026.1.1"
+        implementation "edu.wpi.first.wpiunits:wpiunits-java:2026.1.1"
+        implementation "com.revrobotics.frc:REVLib-java:2026.0.5"
+    }
 }
