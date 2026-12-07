@@ -13,6 +13,7 @@ import java.util.List;
  * @author Ofri Rosenbaum
  * @see SendableChooser
  */
+@Deprecated (since = "2024", forRemoval = false)
 public class AutoChooser extends SendableChooser<Command> {
 
     /**
