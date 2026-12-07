@@ -1,4 +1,4 @@
-package spikeslib.io;
+package spikeslib.controllers;
 
 /**
  * D-PAD values.

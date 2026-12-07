@@ -1,4 +1,4 @@
-package spikeslib.io;
+package spikeslib.controllers;
 
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Joystick;
