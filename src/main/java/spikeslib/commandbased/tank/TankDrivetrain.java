@@ -1,11 +1,10 @@
 package spikeslib.commandbased.tank;
 
-import spikeslib.commandbased.DashboardSubsystem;
-import spikeslib.motors.MotorControllerGroup;
-import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.drive.DifferentialDrive;
 import edu.wpi.first.wpilibj.motorcontrol.MotorController;
+import spikeslib.commandbased.DashboardSubsystem;
+import spikeslib.motors.MotorControllerGroup;
 
 /**
  * This class represents a type of drivetrain that its left and right sides are controlled independently,
@@ -176,12 +175,5 @@ public class TankDrivetrain extends DashboardSubsystem {
      */
     public void setMotorSafety(boolean enabled) {
         drive.setSafetyEnabled(enabled);
-    }
-
-    /**
-     * Adds any commands or data from this subsystem to the {@link NetworkTable}s.
-     */
-    @Override
-    public void configureDashboard() {
     }
 }
