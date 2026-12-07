@@ -12,26 +12,12 @@ import edu.wpi.first.wpilibj.motorcontrol.MotorController;
  */
 public interface SmartMotorController extends MotorController {
 
-    /**
-     * Configures the loop's PID constants.
-     */
     void configurePID(PIDSettings pidSettings);
 
-    /**
-     * Configures the loop's feed forward gains.
-     */
     void configureFF(FFSettings ffSettings);
 
-
-    /**
-     * Configures the loop's trapezoid profile settings.
-     */
     void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings);
 
-
-    /**
-     * Configures the loop's settings.
-     */
     default void configureLoop(PIDSettings pidSettings, FFSettings ffSettings,
                                TrapezoidProfileSettings trapezoidProfileSettings) {
         configurePID(pidSettings);
@@ -44,9 +30,6 @@ public interface SmartMotorController extends MotorController {
      */
     void setPosition(double position);
 
-    /**
-     * Resets the encoder's position to 0.
-     */
     default void resetPosition() {
         setPosition(0);
     }
@@ -90,14 +73,6 @@ public interface SmartMotorController extends MotorController {
     void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
                 FFSettings ffSettings, boolean updatePeriodically);
 
-    /**
-     * Checks whether the loops are currently on the target setpoints.
-     *
-     * @param controlMode the loop's control type
-     * @param tolerance   the maximum difference from the target to still consider the loop to be on target
-     * @param setpoint    the wanted setpoint
-     * @return {@code true} when on target setpoint, {@code false} otherwise
-     */
     boolean onTarget(UnifiedControlMode controlMode, double tolerance, double setpoint);
 
     double getPosition();
