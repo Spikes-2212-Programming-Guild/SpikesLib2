@@ -1,238 +1,110 @@
+
 package spikeslib.dashboard;
 
-import spikeslib.control.FFController;
-import spikeslib.control.FFSettings;
-import spikeslib.control.PIDSettings;
-import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.util.sendable.Sendable;
+import edu.wpi.first.util.struct.Struct;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import spikeslib.control.FFSettings;
+import spikeslib.control.PIDSettings;
 
 import java.util.function.Supplier;
 
-/**
- * This is the base interface which all namespaces inherit from.
- */
 public interface Namespace {
 
-    /**
-     * Adds a Double {@link Supplier} to the namespace, whose value can only be changed by a {@link NetworkTable}s UI,
-     * such as the shuffleboard.
-     *
-     * @param name  the key that will be given to the value
-     * @param value the initial value to be added
-     * @return a {@link Supplier} with the value set using the {@link NetworkTable}s
-     */
-    Supplier<Double> addConstantDouble(String name, double value);
-
-    /**
-     * Adds an Integer {@link Supplier} to the namespace, whose value can only be changed by a {@link NetworkTable}s UI,
-     * such as the shuffleboard.
-     *
-     * @param name  the key that will be given to the value
-     * @param value the initial value to be added
-     * @return a {@link Supplier} with the value set using the {@link NetworkTable}s
-     */
-    Supplier<Integer> addConstantInt(String name, int value);
-
-    /**
-     * Adds a String {@link Supplier} to the namespace, whose value can only be changed by a {@link NetworkTable}s UI,
-     * such as the shuffleboard.
-     *
-     * @param name  the key that will be given to the value
-     * @param value the initial value to be added
-     * @return a {@link Supplier} with the value set using the {@link NetworkTable}s
-     */
-    Supplier<String> addConstantString(String name, String value);
-
-    /**
-     * Adds a {@link ChildNamespace} to this namespace.
-     *
-     * @param name the name given to the child namespace's name
-     * @return the new {@link ChildNamespace} that is created
-     */
-    ChildNamespace addChild(String name);
-
-    /**
-     * Adds a {@link Sendable} to the namespace.
-     *
-     * @param key   the key that will be given to the value
-     * @param value the value to be added
-     */
-    void putData(String key, Sendable value);
-
-    /**
-     * Adds a {@link Command} to the namespace.
-     *
-     * @param key          the key that will be given to the value
-     * @param command      the command to be added
-     * @param runOnDisable whether the command should be executable when the robot is disabled
-     */
-    default void putCommand(String key, Command command, boolean runOnDisable) {
-        this.putData(key, command.ignoringDisable(runOnDisable));
+    default ChildNamespace addChild(String name) {
+        return new ChildNamespace(name, this);
     }
 
-    /**
-     * Adds a {@link Command} that can run on disable to the namespace.
-     *
-     * @param key     the key that will be given to the value
-     * @param command the command to be added
-     */
-    default void putCommand(String key, Command command) {
-        this.putCommand(key, command, true);
+    String getName();
+
+    Supplier<Boolean> addTunableBoolean(String name, boolean initialValue);
+
+    Supplier<Double> addTunableDouble(String name, double initialValue);
+
+    Supplier<Long> addTunableLong(String name, long initialValue);
+
+    Supplier<String> addTunableString(String name, String initialValue);
+
+    Supplier<double[]> addTunableDoubleArray(String name, double[] initialValue);
+
+    Supplier<boolean[]> addTunableBooleanArray(String name, boolean[] initialValue);
+
+    Supplier<long[]> addTunableLongArray(String name, long[] initialValue);
+
+    Supplier<String[]> addTunableStringArray(String name, String[] initialValue);
+
+    <T> Supplier<T> addTunableStruct(String name, Struct<T> struct, T initialValue);
+
+    <T> Supplier<T[]> addTunableStructArray(String name, Struct<T> struct, T[] initialValue);
+
+    void publishSendable(String name, Sendable sendable);
+
+    default void publishCommand(String name, Command command, boolean runOnDisable) {
+        publishSendable(name, command.ignoringDisable(runOnDisable));
     }
 
-    /**
-     * Adds a {@link Runnable} to the namespace that can run as an {@link InstantCommand}.
-     *
-     * @param key          the key that will be given to the value
-     * @param runnable     the runnable value to be added
-     * @param runOnDisable whether the instant command should be executable when the robot is disabled
-     */
-    default void putRunnable(String key, Runnable runnable, boolean runOnDisable) {
-        this.putData(key, new InstantCommand(runnable).ignoringDisable(runOnDisable));
+    default void publishCommand(String name, Command command) {
+        publishCommand(name, command, false);
     }
 
-    /**
-     * Adds a {@link Runnable} that can run on disable as an {@link InstantCommand}.
-     *
-     * @param key      the key that will be given to the value
-     * @param runnable the runnable value to be added
-     */
-    default void putRunnable(String key, Runnable runnable) {
-        putRunnable(key, runnable, true);
+    default void publishRunnable(String name, Runnable runnable) {
+        publishCommand(name, new InstantCommand(runnable));
     }
 
-    /**
-     * Gets a {@link Sendable} from the namespace.
-     *
-     * @param key the key of the value
-     * @return the desired value
-     */
-    Sendable getSendable(String key);
+    void publishBoolean(String name, Supplier<Boolean> value);
 
-    /**
-     * Adds a String {@link Supplier} to the namespace.
-     *
-     * @param key   the key that will be given to the value
-     * @param value the value to be added
-     */
-    void putString(String key, Supplier<String> value);
+    void publishString(String name, Supplier<String> value);
 
-    /**
-     * Adds a String value to the namespace.
-     *
-     * @param key   the key that will be given to the value
-     * @param value the value to be added
-     */
-    default void putString(String key, String value) {
-        this.putString(key, () -> value);
+    void publishLong(String name, Supplier<Long> value);
+
+    void publishDouble(String name, Supplier<Double> value);
+
+    Sendable getSendable(String name);
+
+    String getString(String name, String defaultValue);
+
+    default String getString(String name) {
+        return getString(name, "");
     }
 
-    /**
-     * Gets a String value from the namespace.
-     *
-     * @param key the key of the value
-     * @return the desired value
-     */
-    String getString(String key);
+    double getDouble(String name, double defaultValue);
 
-    /**
-     * Adds a Number {@link Supplier} to the namespace.
-     *
-     * @param key   the key that will be given to the value
-     * @param value the value to be added
-     */
-    void putNumber(String key, Supplier<? extends Number> value);
-
-    /**
-     * Adds a Number value to the namespace.
-     *
-     * @param key    the key that will be given to the value
-     * @param number the value to be added
-     */
-    default void putNumber(String key, Number number) {
-        this.putNumber(key, () -> number);
+    default double getDouble(String name) {
+        return getDouble(name, 0);
     }
 
-    /**
-     * Gets a Number value from the namespace.
-     *
-     * @param key the key of the value
-     * @return the desired value
-     */
-    double getNumber(String key);
+    long getLong(String name, long defaultValue);
 
-    /**
-     * Adds a Boolean {@link Supplier} to the namespace.
-     *
-     * @param key   the key that will be given to the value
-     * @param value the value to be added
-     */
-    void putBoolean(String key, Supplier<Boolean> value);
-
-    /**
-     * Adds a boolean value to the namespace.
-     *
-     * @param key   the key that will be given to the value
-     * @param value the value to be added
-     */
-    default void putBoolean(String key, boolean value) {
-        this.putBoolean(key, () -> value);
+    default long getLong(String name) {
+        return getLong(name, 0);
     }
 
-    /**
-     * Gets a boolean value from the namespace.
-     *
-     * @param key the key of the value
-     * @return the desired value
-     */
-    boolean getBoolean(String key);
+    boolean getBoolean(String name, boolean defaultValue);
 
-    /**
-     * Adds a set of {@link PIDSettings} values to a designated {@link ChildNamespace}.
-     *
-     * @param name               the name to be given to the settings and the child namespace
-     * @param initialPIDSettings the initial values for the PID settings to be added
-     * @return pid settings with the values from the network tables
-     */
-    default PIDSettings addPIDNamespace(String name, PIDSettings initialPIDSettings) {
-        ChildNamespace child = this.addChild(name + " pid");
-        Supplier<Double> kP = child.addConstantDouble(name + " kP", initialPIDSettings.getkP());
-        Supplier<Double> kI = child.addConstantDouble(name + " kI", initialPIDSettings.getkI());
-        Supplier<Double> kD = child.addConstantDouble(name + " kD", initialPIDSettings.getkD());
-        Supplier<Double> IZone = child.addConstantDouble(name + " i zone", initialPIDSettings.getIZone());
-        Supplier<Double> tolerance = child.addConstantDouble(name + " tolerance", initialPIDSettings.getTolerance());
-        Supplier<Double> waitTime = child.addConstantDouble(name + " wait time", initialPIDSettings.getWaitTime());
-        return new PIDSettings(kP, kI, kD, IZone, tolerance, waitTime);
+    default boolean getBoolean(String name) {
+        return getBoolean(name, false);
     }
 
-    default PIDSettings addPIDNamespace(String name) {
-        return addPIDNamespace(name, PIDSettings.EMPTY_PID_SETTINGS);
+    default PIDSettings addPIDNamespace(String name, PIDSettings initial) {
+        ChildNamespace child = addChild(name + " pid");
+        Supplier<Double> kP = child.addTunableDouble(name + " kP", initial.getkP());
+        Supplier<Double> kI = child.addTunableDouble(name + " kI", initial.getkI());
+        Supplier<Double> kD = child.addTunableDouble(name + " kD", initial.getkD());
+        Supplier<Double> iZone = child.addTunableDouble(name + " i zone", initial.getIZone());
+        Supplier<Double> tolerance = child.addTunableDouble(name + " tolerance", initial.getTolerance());
+        Supplier<Double> waitTime = child.addTunableDouble(name + " wait time", initial.getWaitTime());
+        return new PIDSettings(kP, kI, kD, iZone, tolerance, waitTime);
     }
 
-    /**
-     * Adds a set of {@link FFSettings} values to a designated {@link ChildNamespace}.
-     *
-     * @param name                       the name to be given to the settings and the child namespace
-     * @param initialFFSettings the initial feed forward settings to be added
-     * @return feed forward settings with the values from the network tables
-     */
-    default FFSettings addFeedForwardNamespace(String name, FFSettings initialFFSettings) {
-        ChildNamespace child = this.addChild(name + " feed forward");
-        Supplier<Double> kS = child.addConstantDouble(name + " kS", initialFFSettings.getkS());
-        Supplier<Double> kV = child.addConstantDouble(name + " kV", initialFFSettings.getkV());
-        Supplier<Double> kA = child.addConstantDouble(name + " kA", initialFFSettings.getkA());
-        Supplier<Double> kG = child.addConstantDouble(name + " kG", initialFFSettings.getkG());
-        return new FFSettings(kS, kV, kA, kG, initialFFSettings.getControlMode());
+    default FFSettings addFFNamespace(String name, FFSettings initial) {
+        ChildNamespace child = addChild(name + " ff");
+        Supplier<Double> kS = child.addTunableDouble(name + " kS", initial.getkS());
+        Supplier<Double> kV = child.addTunableDouble(name + " kV", initial.getkV());
+        Supplier<Double> kA = child.addTunableDouble(name + " kA", initial.getkA());
+        Supplier<Double> kG = child.addTunableDouble(name + " kG", initial.getkG());
+        return new FFSettings(kS, kV, kA, kG, initial.getControlMode());
     }
 
-    default FFSettings addFeedForwardNamespace(String name, FFController.ControlMode controlMode) {
-        return addFeedForwardNamespace(name, new FFSettings(controlMode));
-    }
-
-    /**
-     * Updates the namespace.
-     */
     void update();
 }
