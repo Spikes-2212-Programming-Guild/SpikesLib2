@@ -1,4 +1,4 @@
-package com.spikes2212.util;
+package spikeslib.io;
 
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Joystick;
@@ -11,7 +11,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
  *
  * @author Ofri Rosenbaum
  */
-public class PlaystationControllerWrapper extends Joystick {
+public class PSControllerWrapper extends Joystick {
 
     protected final PS4Controller ps;
 
@@ -20,7 +20,7 @@ public class PlaystationControllerWrapper extends Joystick {
      *
      * @param port the port on the {@link DriverStation} that the controller is plugged in
      */
-    public PlaystationControllerWrapper(int port) {
+    public PSControllerWrapper(int port) {
         super(port);
         ps = new PS4Controller(port);
     }
