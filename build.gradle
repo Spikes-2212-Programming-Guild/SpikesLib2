@@ -29,6 +29,12 @@ repositories {
     maven {
         url 'https://jitpack.io'
     }
+    maven {
+        url 'https://yet-another-software-suite.github.io/YAMS/releases/'
+    }
+    maven {
+        url 'https://Yet-Another-Software-Suite.github.io/YALL/releases'
+    }
 }
 
 publishing {
@@ -53,9 +59,13 @@ dependencies {
     implementation group: 'edu.wpi.first.wpiutil', name: 'wpiutil-java', version: '2026.2.1'
     implementation group: 'edu.wpi.first.wpimath', name: 'wpimath-java', version: '2026.2.1'
     implementation group: 'edu.wpi.first.wpiunits', name: 'wpiunits-java', version: '2026.2.1'
-    implementation group: 'com.revrobotics.frc', name: 'REVLib-java', version: '2025.0.2'
     implementation group: 'com.ctre.phoenix', name: 'api-java', version: '5.35.1'
     implementation group: 'com.ctre.phoenix', name: 'wpiapi-java', version: '5.35.1'
+    implementation group: 'yams', name: 'YAMS-java', version: '2026.10.13'
+    implementation group: 'yall', name: 'YALL-java', version: '2026.8.30'
+
+    implementation wpi.java.deps.wpilib()
+    implementation wpi.java.vendor.java()
 
     nativeDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.desktop)
     nativeDebug wpi.java.vendor.jniDebug(wpi.platforms.desktop)
