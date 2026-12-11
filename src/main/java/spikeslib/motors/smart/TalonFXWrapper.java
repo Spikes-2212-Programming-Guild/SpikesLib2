@@ -4,10 +4,7 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.GravityTypeValue;
-import com.ctre.phoenix6.signals.InvertedValue;
-import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import com.ctre.phoenix6.signals.*;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
@@ -20,50 +17,19 @@ import spikeslib.control.TrapezoidProfileSettings;
  */
 public class TalonFXWrapper implements SmartMotorController {
 
-    /**
-     * The TalonFX motor controller.
-     */
     protected final TalonFX talonFX;
-
-    /**
-     * The closed loop configurations of the talon.
-     */
     protected final Slot0Configs closedLoopConfig;
-
-    /**
-     * The talon configurations which affect motor output.
-     */
     protected final MotorOutputConfigs motorOutputConfigs;
 
-    /**
-     * Constructs a new instance of {@link TalonFXWrapper}.
-     *
-     * @param deviceId the talon's id
-     * @param canbus   the name of the canbus which the talon runs on
-     */
-    public TalonFXWrapper(int deviceId, String canbus) {
+    public TalonFXWrapper(int deviceId, CANBus canbus) {
         talonFX = new TalonFX(deviceId, canbus);
         closedLoopConfig = new Slot0Configs();
         motorOutputConfigs = new MotorOutputConfigs();
+        restoreFactoryDefaults();
     }
 
-    /**
-     * Constructs a new instance of {@link TalonFXWrapper}.
-     *
-     * @param deviceId the talon's id
-     * @param canbus   the canbus which the talon runs on
-     */
-    public TalonFXWrapper(int deviceId, CANBus canbus) {
-        this(deviceId, canbus.getName());
-    }
-
-    /**
-     * Constructs a new instance of {@link TalonFXWrapper}.
-     *
-     * @param deviceId the talon's id
-     */
     public TalonFXWrapper(int deviceId) {
-        this(deviceId, "");
+        this(deviceId, new CANBus());
     }
 
     public void restoreFactoryDefaults() {
@@ -130,7 +96,7 @@ public class TalonFXWrapper implements SmartMotorController {
     }
 
     @Override
-    public void setPosition(double position) {
+    public void setEncoderPosition(double position) {
         talonFX.setPosition(position);
     }
 
@@ -163,20 +129,13 @@ public class TalonFXWrapper implements SmartMotorController {
         pidSet(controlMode, setpoint, 0, pidSettings, ffSettings, updatePeriodically);
     }
 
-    public void follow(TalonFX master, boolean invert) {
-        talonFX.setControl(new Follower(master.getDeviceID(), invert));
-    }
-
-    public void follow(TalonFXWrapper master, boolean invert) {
-        follow(master.talonFX, invert);
+    public void follow(TalonFX master, boolean motorDirectionAligned) {
+        talonFX.setControl(new Follower(master.getDeviceID(),
+                motorDirectionAligned ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
     }
 
     public void follow(TalonFX master) {
-        follow(master, false);
-    }
-
-    public void follow(TalonFXWrapper master) {
-        follow(master.talonFX);
+        follow(master, true);
     }
 
     @Override

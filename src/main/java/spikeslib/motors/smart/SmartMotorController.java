@@ -25,51 +25,19 @@ public interface SmartMotorController extends MotorController {
         configureTrapezoid(trapezoidProfileSettings);
     }
 
-    /**
-     * Sets the encoder's position.
-     */
-    void setPosition(double position);
+    void setEncoderPosition(double position);
 
-    default void resetPosition() {
-        setPosition(0);
+    default void resetEncoderPosition() {
+        setEncoderPosition(0);
     }
 
-    /**
-     * Updates any control loops running on the drivetrain's motor controllers.
-     *
-     * @param controlMode              the loop's control mode
-     * @param setpoint                 the loop's target
-     * @param pidSettings              the PID constants
-     * @param ffSettings      the feed forward gains
-     * @param trapezoidProfileSettings the trapezoid profile settings
-     * @param updatePeriodically       whether to update the loop's constants periodically
-     */
     void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
                 FFSettings ffSettings, TrapezoidProfileSettings trapezoidProfileSettings,
                 boolean updatePeriodically);
 
-    /**
-     * Updates any control loops running on the drivetrain's motor controllers.
-     *
-     * @param controlMode         the loop's control mode
-     * @param setpoint            the loop's target
-     * @param acceleration        the desired acceleration
-     * @param pidSettings         the PID constants
-     * @param ffSettings the feed forward gains
-     * @param updatePeriodically  whether to update the loop's constants periodically
-     */
     void pidSet(UnifiedControlMode controlMode, double setpoint, double acceleration, PIDSettings pidSettings,
                 FFSettings ffSettings, boolean updatePeriodically);
 
-    /**
-     * Updates any control loops running on the drivetrain's motor controllers.
-     *
-     * @param controlMode         the loop's control mode
-     * @param setpoint            the loop's target
-     * @param pidSettings         the PID constants
-     * @param ffSettings the feed forward gains
-     * @param updatePeriodically  whether to update the loop's constants periodically
-     */
     void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
                 FFSettings ffSettings, boolean updatePeriodically);
 

@@ -217,7 +217,7 @@ public class SparkWrapper implements SmartMotorController {
     }
 
     @Override
-    public void setPosition(double position) {
+    public void setEncoderPosition(double position) {
         sparkBase.getEncoder().setPosition(position);
     }
 
