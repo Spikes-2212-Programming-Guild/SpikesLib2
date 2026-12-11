@@ -50,5 +50,7 @@ dependencies {
         implementation "edu.wpi.first.wpimath:wpimath-java:2026.1.1"
         implementation "edu.wpi.first.wpiunits:wpiunits-java:2026.1.1"
         implementation "com.revrobotics.frc:REVLib-java:2026.0.5"
+        implementation "io.avaje:avaje-jsonb:3.16"
+        annotationProcessor "io.avaje:avaje-jsonb-generator:3.16"
     }
 }
