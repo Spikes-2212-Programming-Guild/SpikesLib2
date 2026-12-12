@@ -24,6 +24,13 @@ public class XboxControllerWrapper extends Joystick {
     public XboxControllerWrapper(int port) {
         super(port);
         xbox = new XboxController(port);
+        if (!isXboxController(port)) {
+            DriverStation.reportError("Joystick type is not an Xbox Controller", false);
+        }
+    }
+
+    public static boolean isXboxController(int port) {
+        return DriverStation.getJoystickIsXbox(port);
     }
 
     public JoystickButton getAButton() {
