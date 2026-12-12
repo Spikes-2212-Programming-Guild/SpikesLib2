@@ -16,8 +16,8 @@ import spikeslib.control.TrapezoidProfileSettings;
 public class SparkWrapper implements SmartMotorController {
 
     private FFController ffController;
-    private SparkMax sparkMax;
-    private SparkBaseConfigAccessor configAccessor;
+    private final SparkMax sparkMax;
+    private final SparkBaseConfigAccessor configAccessor;
     private SparkBaseConfig sparkConfig;
     private ClosedLoopConfig closedLoopConfig;
     private EncoderConfig encoderConfig;
@@ -65,6 +65,7 @@ public class SparkWrapper implements SmartMotorController {
 
     @Override
     public void setInverted(boolean inverted) {
+        sparkConfig.inverted(inverted);
         sparkMax.configure(sparkConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
