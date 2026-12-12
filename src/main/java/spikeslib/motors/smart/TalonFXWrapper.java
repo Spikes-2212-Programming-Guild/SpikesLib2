@@ -2,7 +2,7 @@ package spikeslib.motors.smart;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.*;
-import com.ctre.phoenix6.controls.*;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -105,15 +105,7 @@ public class TalonFXWrapper implements SmartMotorController {
 
     @Override
     public void set(UnifiedControlMode controlMode, double setpoint) {
-        ControlRequest request = switch (controlMode) {
-            case CURRENT -> new TorqueCurrentFOC(setpoint);
-            case DUTY_CYCLE -> new DutyCycleOut(setpoint);
-            case TRAPEZOID_PROFILE -> new MotionMagicDutyCycle(setpoint);
-            case VOLTAGE -> new VoltageOut(setpoint);
-            case VELOCITY -> new VelocityDutyCycle(setpoint);
-            case POSITION -> new PositionDutyCycle(setpoint);
-        };
-        talonFX.setControl(request);
+        talonFX.setControl(controlMode.toTalonFXRequest(setpoint));
     }
 
     public void follow(TalonFXWrapper master, boolean opposeLeader) {
@@ -132,13 +124,18 @@ public class TalonFXWrapper implements SmartMotorController {
 
     @Override
     public double get(UnifiedControlMode controlMode) {
-        return switch (controlMode) {
-            case VELOCITY -> talonFX.getVelocity().getValueAsDouble();
-            case POSITION, TRAPEZOID_PROFILE -> talonFX.getPosition().getValueAsDouble();
-            case CURRENT -> talonFX.getTorqueCurrent().getValueAsDouble();
-            case DUTY_CYCLE -> talonFX.get();
-            case VOLTAGE -> talonFX.getMotorVoltage().getValueAsDouble();
-        };
+        if (controlMode instanceof OpenLoopControlMode openMode) {
+            return switch (openMode) {
+                case CURRENT -> talonFX.getTorqueCurrent().getValueAsDouble();
+                case DUTY_CYCLE -> talonFX.get();
+                case VOLTAGE -> talonFX.getMotorVoltage().getValueAsDouble();
+            };
+        } else {
+            return switch ((ClosedLoopControlMode) controlMode) {
+                case TRAPEZOID_PROFILE, POSITION -> talonFX.getPosition().getValueAsDouble();
+                case VELOCITY -> talonFX.getVelocity().getValueAsDouble();
+            };
+        }
     }
 
     public double getAcceleration() {

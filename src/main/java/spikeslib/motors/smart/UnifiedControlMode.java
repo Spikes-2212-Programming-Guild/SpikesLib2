@@ -1,38 +1,11 @@
 package spikeslib.motors.smart;
 
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.ControlModeValue;
+import com.ctre.phoenix6.controls.ControlRequest;
 import com.revrobotics.spark.SparkBase;
 
-/**
- * A wrapper for the REV motor controllers and the {@link TalonFX} control modes.
- *
- * @author Yoel Perman Brilliant
- * @see ControlModeValue
- * @see SparkBase.ControlType
- */
-public enum UnifiedControlMode {
+public sealed interface UnifiedControlMode permits OpenLoopControlMode, ClosedLoopControlMode {
 
-    POSITION(ControlModeValue.PositionDutyCycle, SparkBase.ControlType.kPosition),
-    VELOCITY(ControlModeValue.VelocityDutyCycle, SparkBase.ControlType.kVelocity),
-    CURRENT(ControlModeValue.TorqueCurrentFOC, SparkBase.ControlType.kCurrent),
-    DUTY_CYCLE(ControlModeValue.DutyCycleOut, SparkBase.ControlType.kDutyCycle),
-    TRAPEZOID_PROFILE(ControlModeValue.MotionMagicDutyCycle, SparkBase.ControlType.kMAXMotionPositionControl),
-    VOLTAGE(ControlModeValue.VoltageOut, SparkBase.ControlType.kVoltage);
+    ControlRequest toTalonFXRequest(double setpoint);
 
-    private final ControlModeValue talonFXControlMode;
-    private final SparkBase.ControlType sparkControlType;
-
-    UnifiedControlMode(ControlModeValue talonFXControlMode, SparkBase.ControlType sparkControlType) {
-        this.talonFXControlMode = talonFXControlMode;
-        this.sparkControlType = sparkControlType;
-    }
-
-    public ControlModeValue getTalonFXControlMode() {
-        return talonFXControlMode;
-    }
-
-    public SparkBase.ControlType getSparkControlType() {
-        return sparkControlType;
-    }
+    SparkBase.ControlType toSparkControlType();
 }

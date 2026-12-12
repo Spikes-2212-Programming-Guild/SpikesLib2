@@ -127,22 +127,17 @@ public class SparkWrapper implements SmartMotorController {
     }
 
     public void set(UnifiedControlMode controlMode, double setpoint, double acceleration) {
-        boolean useFF = switch (controlMode) {
-            case CURRENT, VOLTAGE, DUTY_CYCLE -> false;
-            case POSITION, VELOCITY, TRAPEZOID_PROFILE -> true;
+        double ff = controlMode instanceof OpenLoopControlMode ? 0 : calculateFF(setpoint, acceleration);
+        sparkMax.getClosedLoopController().setSetpoint(setpoint, controlMode.toSparkControlType(),
+                ClosedLoopSlot.kSlot0, ff);
+    }
+
+    protected double calculateFF(double setpoint, double acceleration) {
+        double source = switch (ffController.getControlMode()) {
+            case LINEAR_POSITION, ANGULAR_POSITION -> get(ClosedLoopControlMode.POSITION);
+            case LINEAR_VELOCITY, ANGULAR_VELOCITY -> get(ClosedLoopControlMode.VELOCITY);
         };
-        if (useFF) {
-            double source = switch (ffController.getControlMode()) {
-                case LINEAR_POSITION, ANGULAR_POSITION -> get(UnifiedControlMode.POSITION);
-                case LINEAR_VELOCITY, ANGULAR_VELOCITY -> get(UnifiedControlMode.VELOCITY);
-            };
-            double ff = ffController.calculate(source, setpoint, acceleration);
-            sparkMax.getClosedLoopController().setSetpoint(setpoint, controlMode.getSparkControlType(),
-                    ClosedLoopSlot.kSlot0, ff);
-        } else {
-            sparkMax.getClosedLoopController().setSetpoint(setpoint, controlMode.getSparkControlType(),
-                    ClosedLoopSlot.kSlot0);
-        }
+        return ffController.calculate(source, setpoint, acceleration);
     }
 
     @Override
@@ -164,13 +159,18 @@ public class SparkWrapper implements SmartMotorController {
 
     @Override
     public double get(UnifiedControlMode controlMode) {
-        return switch (controlMode) {
-            case VELOCITY -> sparkMax.getEncoder().getVelocity();
-            case POSITION, TRAPEZOID_PROFILE -> sparkMax.getEncoder().getPosition();
-            case CURRENT -> sparkMax.getOutputCurrent();
-            case DUTY_CYCLE -> sparkMax.getAppliedOutput();
-            case VOLTAGE -> sparkMax.getAppliedOutput() * sparkMax.getBusVoltage();
-        };
+        if (controlMode instanceof OpenLoopControlMode openMode) {
+            return switch (openMode) {
+                case CURRENT -> sparkMax.getOutputCurrent();
+                case DUTY_CYCLE -> sparkMax.getAppliedOutput();
+                case VOLTAGE -> sparkMax.getAppliedOutput() * sparkMax.getBusVoltage();
+            };
+        } else {
+            return switch ((ClosedLoopControlMode) controlMode) {
+                case TRAPEZOID_PROFILE, POSITION -> sparkMax.getEncoder().getPosition();
+                case VELOCITY -> sparkMax.getEncoder().getVelocity();
+            };
+        }
     }
 
     public SparkBase getDevice() {

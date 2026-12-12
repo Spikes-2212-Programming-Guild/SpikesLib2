@@ -1,4 +1,4 @@
-package spikeslib.commandbased.smart;
+package spikeslib.commandbased.motored;
 
 import spikeslib.commandbased.DashboardSubsystem;
 import spikeslib.control.FFSettings;
@@ -9,12 +9,11 @@ import spikeslib.motors.smart.SmartMotorControllerGroup;
 import spikeslib.motors.smart.UnifiedControlMode;
 import spikeslib.motors.smart.UnifiedIdleMode;
 
-// TODO - maybe make it implement "GenericSubsystem"
-public class SmartMotoredSubsystem extends DashboardSubsystem {
+public class MotoredSubsystem extends DashboardSubsystem {
 
     protected final SmartMotorControllerGroup smartMotorControllerGroup;
 
-    public SmartMotoredSubsystem(String namespaceName, SmartMotorController... smartMotorControllers) {
+    public MotoredSubsystem(String namespaceName, SmartMotorController... smartMotorControllers) {
         super(namespaceName);
         this.smartMotorControllerGroup = new SmartMotorControllerGroup(smartMotorControllers);
     }

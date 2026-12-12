@@ -12,8 +12,9 @@ public class TrapezoidProfileSettings {
     /**
      * Empty {@link TrapezoidProfileSettings}, which effectively make the trapezoid profile do nothing.
      */
-    public static final TrapezoidProfileSettings EMPTY_TRAPEZOID_PROFILE_SETTINGS =
-            new TrapezoidProfileSettings(0, 0, 0);
+    public static TrapezoidProfileSettings EMPTY_TRAPEZOID_PROFILE_SETTINGS() {
+        return new TrapezoidProfileSettings(0, 0, 0);
+    }
 
     private Supplier<Double> maxAcceleration;
     private Supplier<Double> maxVelocity;
