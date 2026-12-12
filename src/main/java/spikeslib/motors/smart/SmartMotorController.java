@@ -1,16 +1,19 @@
 package spikeslib.motors.smart;
 
+import edu.wpi.first.math.MathUtil;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
-import edu.wpi.first.wpilibj.motorcontrol.MotorController;
 
-/**
- * A {@link MotorController} that can run control loops.
- *
- * @author Camellia Lami
- */
-public interface SmartMotorController extends MotorController {
+public interface SmartMotorController {
+
+    void restoreFactoryDefaults();
+
+    void setInverted(boolean inverted);
+
+    boolean getInverted();
+
+    void setIdleMode(UnifiedIdleMode idleMode);
 
     void configurePID(PIDSettings pidSettings);
 
@@ -18,32 +21,22 @@ public interface SmartMotorController extends MotorController {
 
     void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings);
 
-    default void configureLoop(PIDSettings pidSettings, FFSettings ffSettings,
-                               TrapezoidProfileSettings trapezoidProfileSettings) {
+    default void configureClosedLoop(PIDSettings pidSettings, FFSettings ffSettings,
+                                     TrapezoidProfileSettings trapezoidProfileSettings) {
         configurePID(pidSettings);
         configureFF(ffSettings);
         configureTrapezoid(trapezoidProfileSettings);
     }
 
-    void setEncoderPosition(double position);
+    void setEncoderPosition(double encoderPosition);
 
-    default void resetEncoderPosition() {
-        setEncoderPosition(0);
+    void set(UnifiedControlMode controlMode, double setpoint);
+
+    void stop();
+
+    double get(UnifiedControlMode controlMode);
+
+    default boolean onSetpoint(UnifiedControlMode controlMode, double tolerance, double setpoint) {
+        return MathUtil.isNear(setpoint, get(controlMode), tolerance);
     }
-
-    void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
-                FFSettings ffSettings, TrapezoidProfileSettings trapezoidProfileSettings,
-                boolean updatePeriodically);
-
-    void pidSet(UnifiedControlMode controlMode, double setpoint, double acceleration, PIDSettings pidSettings,
-                FFSettings ffSettings, boolean updatePeriodically);
-
-    void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
-                FFSettings ffSettings, boolean updatePeriodically);
-
-    boolean onTarget(UnifiedControlMode controlMode, double tolerance, double setpoint);
-
-    double getPosition();
-
-    double getVelocity();
 }

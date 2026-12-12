@@ -4,153 +4,31 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.*;
+import com.ctre.phoenix6.signals.GravityTypeValue;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
+import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
 
-/**
- * A {@link SmartMotorController} representation of a {@link TalonFX} motor controller.
- *
- * @author Camellia Lami
- * @see SmartMotorController
- */
 public class TalonFXWrapper implements SmartMotorController {
 
     protected final TalonFX talonFX;
-    protected final Slot0Configs closedLoopConfig;
-    protected final MotorOutputConfigs motorOutputConfigs;
+    protected Slot0Configs closedLoopConfig;
+    protected MotorOutputConfigs motorOutputConfigs;
 
     public TalonFXWrapper(int deviceId, CANBus canbus) {
         talonFX = new TalonFX(deviceId, canbus);
-        closedLoopConfig = new Slot0Configs();
-        motorOutputConfigs = new MotorOutputConfigs();
         restoreFactoryDefaults();
     }
 
-    public TalonFXWrapper(int deviceId) {
-        this(deviceId, new CANBus());
-    }
-
+    @Override
     public void restoreFactoryDefaults() {
+        closedLoopConfig = new Slot0Configs();
+        motorOutputConfigs = new MotorOutputConfigs().withInverted(InvertedValue.CounterClockwise_Positive);
         talonFX.getConfigurator().apply(new TalonFXConfiguration());
-        motorOutputConfigs.withInverted(InvertedValue.CounterClockwise_Positive);
-        setIdleMode(NeutralModeValue.Coast);
-    }
-
-    public void setIdleMode(NeutralModeValue neutralModeValue) {
-        talonFX.getConfigurator().apply(motorOutputConfigs.withNeutralMode(neutralModeValue));
-    }
-
-    public TalonFXConfigurator getConfigurator() {
-        return talonFX.getConfigurator();
-    }
-
-    @Override
-    public void configurePID(PIDSettings pidSettings) {
-        closedLoopConfig.kP = pidSettings.getkP();
-        closedLoopConfig.kI = pidSettings.getkI();
-        closedLoopConfig.kD = pidSettings.getkD();
-        talonFX.getConfigurator().apply(closedLoopConfig);
-    }
-
-    @Override
-    public void configureFF(FFSettings ffSettings) {
-        closedLoopConfig.kS = ffSettings.getkS();
-        closedLoopConfig.kV = ffSettings.getkV();
-        closedLoopConfig.kA = ffSettings.getkA();
-        closedLoopConfig.kG = ffSettings.getkG();
-        StaticFeedforwardSignValue kSType;
-        GravityTypeValue kGType;
-        switch (ffSettings.getControlMode()) {
-            case LINEAR_POSITION -> {
-                kSType = StaticFeedforwardSignValue.UseClosedLoopSign;
-                kGType = GravityTypeValue.Elevator_Static;
-            }
-            case ANGULAR_POSITION -> {
-                kSType = StaticFeedforwardSignValue.UseClosedLoopSign;
-                kGType = GravityTypeValue.Arm_Cosine;
-            }
-            case LINEAR_VELOCITY -> {
-                kSType = StaticFeedforwardSignValue.UseVelocitySign;
-                kGType = GravityTypeValue.Elevator_Static;
-            }
-            case ANGULAR_VELOCITY -> {
-                kSType = StaticFeedforwardSignValue.UseVelocitySign;
-                kGType = GravityTypeValue.Arm_Cosine;
-            }
-            default -> throw new IllegalArgumentException("Invalid feed forward type!");
-        }
-        closedLoopConfig.withStaticFeedforwardSign(kSType);
-        closedLoopConfig.withGravityType(kGType);
-        talonFX.getConfigurator().apply(closedLoopConfig);
-    }
-
-    @Override
-    public void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings) {
-        MotionMagicConfigs config = new MotionMagicConfigs();
-        config.MotionMagicAcceleration = trapezoidProfileSettings.getMaxAcceleration();
-        config.MotionMagicCruiseVelocity = trapezoidProfileSettings.getMaxVelocity();
-        config.MotionMagicJerk = trapezoidProfileSettings.getCurve();
-        talonFX.getConfigurator().apply(config);
-    }
-
-    @Override
-    public void setEncoderPosition(double position) {
-        talonFX.setPosition(position);
-    }
-
-    @Override
-    public void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
-                       FFSettings ffSettings, TrapezoidProfileSettings trapezoidProfileSettings,
-                       boolean updatePeriodically) {
-        if (updatePeriodically) configureLoop(pidSettings, ffSettings, trapezoidProfileSettings);
-        ControlRequest request = switch (controlMode) {
-            case CURRENT -> new TorqueCurrentFOC(setpoint);
-            case PERCENT_OUTPUT -> new DutyCycleOut(setpoint);
-            case TRAPEZOID_PROFILE -> new MotionMagicDutyCycle(setpoint);
-            case VOLTAGE -> new VoltageOut(setpoint);
-            case VELOCITY -> new VelocityDutyCycle(setpoint);
-            case POSITION -> new PositionDutyCycle(setpoint);
-        };
-        talonFX.setControl(request);
-    }
-
-    @Override
-    public void pidSet(UnifiedControlMode controlMode, double setpoint, double acceleration, PIDSettings pidSettings,
-                       FFSettings ffSettings, boolean updatePeriodically) {
-        pidSet(controlMode, setpoint, pidSettings, ffSettings,
-                TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS, updatePeriodically);
-    }
-
-    @Override
-    public void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
-                       FFSettings ffSettings, boolean updatePeriodically) {
-        pidSet(controlMode, setpoint, 0, pidSettings, ffSettings, updatePeriodically);
-    }
-
-    public void follow(TalonFX master, boolean motorDirectionAligned) {
-        talonFX.setControl(new Follower(master.getDeviceID(),
-                motorDirectionAligned ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
-    }
-
-    public void follow(TalonFX master) {
-        follow(master, true);
-    }
-
-    @Override
-    public void set(double speed) {
-        talonFX.set(speed);
-    }
-
-    @Override
-    public void setVoltage(double voltage) {
-        talonFX.setVoltage(voltage);
-    }
-
-    @Override
-    public double get() {
-        return talonFX.get();
+        setIdleMode(UnifiedIdleMode.COAST);
     }
 
     @Override
@@ -165,13 +43,58 @@ public class TalonFXWrapper implements SmartMotorController {
     }
 
     @Override
-    public void disable() {
-        talonFX.disable();
+    public void setIdleMode(UnifiedIdleMode idleMode) {
+        talonFX.getConfigurator().apply(motorOutputConfigs.withNeutralMode(idleMode.getTalonFXIdleMode()));
     }
 
     @Override
-    public void stopMotor() {
-        talonFX.stopMotor();
+    public void configurePID(PIDSettings pidSettings) {
+        if (closedLoopConfig.kP == pidSettings.getkP()
+                && closedLoopConfig.kI == pidSettings.getkI()
+                && closedLoopConfig.kD == pidSettings.getkD()) {
+            return;
+        }
+        closedLoopConfig.kP = pidSettings.getkP();
+        closedLoopConfig.kI = pidSettings.getkI();
+        closedLoopConfig.kD = pidSettings.getkD();
+        talonFX.getConfigurator().apply(closedLoopConfig);
+    }
+
+    @Override
+    public void configureFF(FFSettings ffSettings) {
+        GravityTypeValue kGType = switch (ffSettings.getControlMode()) {
+            case LINEAR_POSITION, LINEAR_VELOCITY -> GravityTypeValue.Elevator_Static;
+            case ANGULAR_POSITION, ANGULAR_VELOCITY -> GravityTypeValue.Arm_Cosine;
+        };
+        StaticFeedforwardSignValue kSType = switch (ffSettings.getControlMode()) {
+            case LINEAR_POSITION, ANGULAR_POSITION -> StaticFeedforwardSignValue.UseClosedLoopSign;
+            case LINEAR_VELOCITY, ANGULAR_VELOCITY -> StaticFeedforwardSignValue.UseVelocitySign;
+        };
+        if (closedLoopConfig.kS == ffSettings.getkS() && closedLoopConfig.kV == ffSettings.getkV()
+                && closedLoopConfig.kA == ffSettings.getkA() && closedLoopConfig.kG == ffSettings.getkG()
+                && closedLoopConfig.GravityType == kGType && closedLoopConfig.StaticFeedforwardSign == kSType) return;
+
+        closedLoopConfig.kS = ffSettings.getkS();
+        closedLoopConfig.kV = ffSettings.getkV();
+        closedLoopConfig.kA = ffSettings.getkA();
+        closedLoopConfig.kG = ffSettings.getkG();
+        closedLoopConfig.GravityType = kGType;
+        closedLoopConfig.StaticFeedforwardSign = kSType;
+        talonFX.getConfigurator().apply(closedLoopConfig);
+    }
+
+    @Override
+    public void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings) {
+        MotionMagicConfigs config = new MotionMagicConfigs();
+        config.MotionMagicAcceleration = trapezoidProfileSettings.getMaxAcceleration();
+        config.MotionMagicCruiseVelocity = trapezoidProfileSettings.getMaxVelocity();
+        config.MotionMagicJerk = trapezoidProfileSettings.getCurve();
+        talonFX.getConfigurator().apply(config);
+    }
+
+    @Override
+    public void setEncoderPosition(double encoderPosition) {
+        talonFX.setPosition(encoderPosition);
     }
 
     public void setEncoderConversionFactor(double factor) {
@@ -181,40 +104,52 @@ public class TalonFXWrapper implements SmartMotorController {
     }
 
     @Override
-    public double getPosition() {
-        return talonFX.getPosition().getValueAsDouble();
+    public void set(UnifiedControlMode controlMode, double setpoint) {
+        ControlRequest request = switch (controlMode) {
+            case CURRENT -> new TorqueCurrentFOC(setpoint);
+            case DUTY_CYCLE -> new DutyCycleOut(setpoint);
+            case TRAPEZOID_PROFILE -> new MotionMagicDutyCycle(setpoint);
+            case VOLTAGE -> new VoltageOut(setpoint);
+            case VELOCITY -> new VelocityDutyCycle(setpoint);
+            case POSITION -> new PositionDutyCycle(setpoint);
+        };
+        talonFX.setControl(request);
+    }
+
+    public void follow(TalonFXWrapper master, boolean opposeLeader) {
+        talonFX.setControl(new Follower(master.getDevice().getDeviceID(),
+                opposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
+    }
+
+    public void follow(TalonFXWrapper master) {
+        follow(master, true);
     }
 
     @Override
-    public double getVelocity() {
-        return talonFX.getVelocity().getValueAsDouble();
+    public void stop() {
+        talonFX.stopMotor();
+    }
+
+    @Override
+    public double get(UnifiedControlMode controlMode) {
+        return switch (controlMode) {
+            case VELOCITY -> talonFX.getVelocity().getValueAsDouble();
+            case POSITION, TRAPEZOID_PROFILE -> talonFX.getPosition().getValueAsDouble();
+            case CURRENT -> talonFX.getTorqueCurrent().getValueAsDouble();
+            case DUTY_CYCLE -> talonFX.get();
+            case VOLTAGE -> talonFX.getMotorVoltage().getValueAsDouble();
+        };
     }
 
     public double getAcceleration() {
         return talonFX.getAcceleration().getValueAsDouble();
     }
 
-    public double getCurrent() {
-        return talonFX.getTorqueCurrent().getValueAsDouble();
-    }
-
-    public double getVoltage() {
-        return talonFX.getMotorVoltage().getValueAsDouble();
-    }
-
     public TalonFX getDevice() {
         return talonFX;
     }
 
-    @Override
-    public boolean onTarget(UnifiedControlMode controlMode, double tolerance, double setpoint) {
-        double value = switch (controlMode) {
-            case VELOCITY -> getVelocity();
-            case POSITION, TRAPEZOID_PROFILE -> getPosition();
-            case CURRENT -> getCurrent();
-            case PERCENT_OUTPUT -> talonFX.get();
-            case VOLTAGE -> getVoltage();
-        };
-        return Math.abs(value - setpoint) <= tolerance;
+    public TalonFXConfigurator getConfigurator() {
+        return talonFX.getConfigurator();
     }
 }

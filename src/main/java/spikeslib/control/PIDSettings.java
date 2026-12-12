@@ -12,7 +12,9 @@ public class PIDSettings {
     /**
      * Empty PIDSettings, which effectively make the PIDController do nothing.
      */
-    public static final PIDSettings EMPTY_PID_SETTINGS = new PIDSettings(0, 0, 0, 0, 0, 0);
+    public static PIDSettings EMPTY_PID_SETTINGS() {
+        return new PIDSettings(0, 0, 0, 0, 0, 0);
+    }
 
     /**
      * the proportional component of the PID settings.
@@ -66,6 +68,11 @@ public class PIDSettings {
         this(kP, () -> 0.0, () -> 0.0, () -> 0.0, tolerance, waitTime);
     }
 
+    public PIDSettings(PIDSettings pidSettings) {
+        this(pidSettings.getkP(), pidSettings.getkI(), pidSettings.getkD(), pidSettings.getIZone(),
+                pidSettings.getTolerance(), pidSettings.getWaitTime());
+    }
+
     public double getkP() {
         return kP.get();
     }
@@ -112,5 +119,14 @@ public class PIDSettings {
 
     public void setWaitTime(Supplier<Double> waitTime) {
         this.waitTime = waitTime;
+    }
+
+    public boolean equals(PIDSettings other) {
+        return other.getkP() == getkP() &&
+                other.getkI() == getkI() &&
+                other.getkD() == getkD() &&
+                other.getIZone() == getIZone() &&
+                other.getTolerance() == getWaitTime() &&
+                other.getWaitTime() == getWaitTime();
     }
 }

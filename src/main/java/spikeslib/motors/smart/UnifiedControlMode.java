@@ -16,7 +16,7 @@ public enum UnifiedControlMode {
     POSITION(ControlModeValue.PositionDutyCycle, SparkBase.ControlType.kPosition),
     VELOCITY(ControlModeValue.VelocityDutyCycle, SparkBase.ControlType.kVelocity),
     CURRENT(ControlModeValue.TorqueCurrentFOC, SparkBase.ControlType.kCurrent),
-    PERCENT_OUTPUT(ControlModeValue.DutyCycleOut, SparkBase.ControlType.kDutyCycle),
+    DUTY_CYCLE(ControlModeValue.DutyCycleOut, SparkBase.ControlType.kDutyCycle),
     TRAPEZOID_PROFILE(ControlModeValue.MotionMagicDutyCycle, SparkBase.ControlType.kMAXMotionPositionControl),
     VOLTAGE(ControlModeValue.VoltageOut, SparkBase.ControlType.kVoltage);
 

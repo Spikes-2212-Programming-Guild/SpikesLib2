@@ -1,106 +1,34 @@
 package spikeslib.motors.smart;
 
-import com.revrobotics.spark.*;
+import com.revrobotics.PersistMode;
+import com.revrobotics.ResetMode;
+import com.revrobotics.spark.ClosedLoopSlot;
+import com.revrobotics.spark.SparkBase;
+import com.revrobotics.spark.SparkLowLevel;
+import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.*;
 import spikeslib.control.FFController;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
 
-/**
- * A {@link SmartMotorController} representation of a {@link SparkBase} motor controller.
- *
- * @author Camellia Lami
- * @see SmartMotorController
- */
+// TODO - fix the way the code applies the config (not persistent, and repeats)
 public class SparkWrapper implements SmartMotorController {
 
-    /**
-     * The feed forward controller running the feed forward calculations.
-     */
-    private final FFController ffController;
-
-    /**
-     * The spark motor controller.
-     */
-    private SparkBase sparkBase;
-
-    /**
-     * The spark's configuration accessor.
-     */
+    private FFController ffController;
+    private SparkMax sparkMax;
     private SparkBaseConfigAccessor configAccessor;
-
-    /**
-     * The spark's configuration.
-     */
     private SparkBaseConfig sparkConfig;
-
-    /**
-     * The closed loop configuration for the spark.
-     */
     private ClosedLoopConfig closedLoopConfig;
-
-    /**
-     * The encoder configuration for the spark.
-     */
     private EncoderConfig encoderConfig;
 
-    /**
-     * Constructs a new instance of {@link SparkWrapper} with a {@link SparkMax} as the motor controller.
-     *
-     * @param deviceID    the spark's ID
-     * @param type        the motor type
-     * @param controlMode the type of feed forward control to use
-     */
-    public static SparkWrapper createSparkMax(int deviceID, SparkLowLevel.MotorType type,
-                                              FFController.ControlMode controlMode) {
-        SparkWrapper sparkWrapper = new SparkWrapper(controlMode);
-        sparkWrapper.sparkBase = new SparkMax(deviceID, type);
-        sparkWrapper.sparkConfig = new SparkMaxConfig();
-        sparkWrapper.configAccessor = ((SparkMax) (sparkWrapper.sparkBase)).configAccessor;
-        return sparkWrapper;
-    }
+    private PIDSettings lastPIDSettings = PIDSettings.EMPTY_PID_SETTINGS();
 
-    /**
-     * Constructs a new instance of {@link SparkWrapper} with a {@link SparkMax} as the motor controller and with a
-     * default {@link FFController.ControlMode} of linear velocity.
-     *
-     * @param deviceID the spark's ID
-     * @param type     the motor type
-     */
-    public static SparkWrapper createSparkMax(int deviceID, SparkLowLevel.MotorType type) {
-        return createSparkMax(deviceID, type, FFController.ControlMode.LINEAR_VELOCITY);
-    }
-
-    /**
-     * Constructs a new instance of {@link SparkWrapper} with a {@link SparkFlex} as the motor controller.
-     *
-     * @param deviceID    the spark's ID
-     * @param type        the motor type
-     * @param controlMode the type of feed forward control to use
-     */
-    public static SparkWrapper createSparkFlex(int deviceID, SparkLowLevel.MotorType type,
-                                               FFController.ControlMode controlMode) {
-        SparkWrapper sparkWrapper = new SparkWrapper(controlMode);
-        sparkWrapper.sparkBase = new SparkFlex(deviceID, type);
-        sparkWrapper.sparkConfig = new SparkFlexConfig();
-        sparkWrapper.configAccessor = ((SparkFlex) (sparkWrapper.sparkBase)).configAccessor;
-        return sparkWrapper;
-    }
-
-    /**
-     * Constructs a new instance of {@link SparkWrapper} with a {@link SparkFlex} as the motor controller and with a
-     * default {@link FFController.ControlMode} of linear velocity.
-     *
-     * @param deviceID the spark's ID
-     * @param type     the motor type
-     */
-    public static SparkWrapper createSparkFlex(int deviceID, SparkLowLevel.MotorType type) {
-        return createSparkFlex(deviceID, type, FFController.ControlMode.LINEAR_VELOCITY);
-    }
-
-    private SparkWrapper(FFController.ControlMode controlMode) {
-        ffController = new FFController(new FFSettings(controlMode));
+    public SparkWrapper(int deviceID) {
+        sparkMax = new SparkMax(deviceID, SparkLowLevel.MotorType.kBrushless);
+        sparkConfig = new SparkMaxConfig();
+        configAccessor = sparkMax.configAccessor;
+        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS);
         closedLoopConfig = new ClosedLoopConfig();
         encoderConfig = new EncoderConfig();
     }
@@ -111,8 +39,7 @@ public class SparkWrapper implements SmartMotorController {
 
     public void applyConfiguration(SparkBaseConfig newConfig) {
         sparkConfig.apply(newConfig);
-        sparkBase.configure(sparkConfig, SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+        sparkMax.configure(sparkConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
     public ClosedLoopConfig getClosedLoopConfiguration() {
@@ -121,42 +48,24 @@ public class SparkWrapper implements SmartMotorController {
 
     public void applyClosedLoopConfig(ClosedLoopConfig newConfig) {
         closedLoopConfig.apply(newConfig);
-        sparkBase.configure(sparkConfig.apply(closedLoopConfig), SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+        sparkMax.configure(sparkConfig.apply(closedLoopConfig),
+                ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
+    @Override
     public void restoreFactoryDefaults() {
-        if (sparkBase instanceof SparkMax) sparkConfig = new SparkMaxConfig();
-        else if (sparkBase instanceof SparkFlex) sparkConfig = new SparkFlexConfig();
+        sparkConfig = new SparkMaxConfig();
         closedLoopConfig = new ClosedLoopConfig();
         encoderConfig = new EncoderConfig();
-        sparkBase.configure(sparkConfig, SparkBase.ResetMode.kResetSafeParameters,
-                SparkBase.PersistMode.kPersistParameters);
-    }
-
-    @Override
-    public void set(double speed) {
-        sparkBase.set(speed);
-    }
-
-    @Override
-    public void setVoltage(double voltage) {
-        sparkBase.setVoltage(voltage);
-    }
-
-    @Override
-    public double get() {
-        return sparkBase.get();
+        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS);
+        lastPIDSettings = PIDSettings.EMPTY_PID_SETTINGS();
+        sparkConfig.idleMode(UnifiedIdleMode.COAST.getSparkIdleMode());
+        sparkMax.configure(sparkConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     }
 
     @Override
     public void setInverted(boolean inverted) {
-        int leaderID = configAccessor.getFollowerModeLeaderId();
-        if (leaderID != 0) {
-            sparkConfig.follow(leaderID, inverted);
-        } else sparkConfig.inverted(inverted);
-        sparkBase.configure(sparkConfig, SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+        sparkMax.configure(sparkConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
     @Override
@@ -165,143 +74,105 @@ public class SparkWrapper implements SmartMotorController {
     }
 
     @Override
-    public void disable() {
-        sparkBase.disable();
+    public void stop() {
+        sparkMax.stopMotor();
     }
 
-    @Override
-    public void stopMotor() {
-        sparkBase.stopMotor();
-    }
-
-    public void follow(SparkWrapper master) {
-        setIdleMode(master.configAccessor.getIdleMode());
-        sparkBase.configure(sparkConfig.follow(master.sparkBase, getInverted()),
-                SparkBase.ResetMode.kNoResetSafeParameters, SparkBase.PersistMode.kNoPersistParameters);
+    public void follow(SparkWrapper master, boolean opposeLeader) {
+        sparkMax.configure(sparkConfig.follow(master.sparkMax, opposeLeader),
+                ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
     public void unfollow() {
         sparkConfig.disableFollowerMode();
-        sparkBase.configure(sparkConfig, SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+        sparkMax.configure(sparkConfig, ResetMode.kNoResetSafeParameters,
+                PersistMode.kNoPersistParameters);
     }
 
-    public void setIdleMode(SparkBaseConfig.IdleMode idleMode) {
-        sparkConfig.idleMode(idleMode);
-        sparkBase.configure(sparkConfig, SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+    @Override
+    public void setIdleMode(UnifiedIdleMode idleMode) {
+        sparkConfig.idleMode(idleMode.getSparkIdleMode());
+        sparkMax.configure(sparkConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
     @Override
     public void configurePID(PIDSettings pidSettings) {
+        if (pidSettings.equals(lastPIDSettings)) return;
+        lastPIDSettings = new PIDSettings(pidSettings);
+
         closedLoopConfig.pid(pidSettings.getkP(), pidSettings.getkI(), pidSettings.getkD());
         closedLoopConfig.iZone(pidSettings.getIZone());
-        sparkBase.configure(sparkConfig.apply(closedLoopConfig), SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+        sparkMax.configure(sparkConfig.apply(closedLoopConfig), ResetMode.kNoResetSafeParameters,
+                PersistMode.kNoPersistParameters);
     }
 
     @Override
     public void configureFF(FFSettings ffSettings) {
-        ffController.setGains(ffSettings);
+        ffController = new FFController(ffSettings);
     }
 
     @Override
     public void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings) {
-        MAXMotionConfig maxMotionConfig = new MAXMotionConfig();
-        maxMotionConfig.maxVelocity(trapezoidProfileSettings.getMaxVelocity()).
-                maxAcceleration(trapezoidProfileSettings.getMaxAcceleration());
-        closedLoopConfig.apply(maxMotionConfig);
-        // @TODO add s-curve when REV implements it
-        sparkBase.configure(sparkConfig.apply(closedLoopConfig), SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+        closedLoopConfig.maxMotion
+                .cruiseVelocity(trapezoidProfileSettings.getMaxVelocity())
+                .maxAcceleration(trapezoidProfileSettings.getMaxAcceleration());
+        sparkMax.configure(sparkConfig.apply(closedLoopConfig),
+                ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
     @Override
-    public void setEncoderPosition(double position) {
-        sparkBase.getEncoder().setPosition(position);
+    public void setEncoderPosition(double encoderPosition) {
+        sparkMax.getEncoder().setPosition(encoderPosition);
     }
 
-    @Override
-    public void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
-                       FFSettings ffSettings, TrapezoidProfileSettings trapezoidProfileSettings,
-                       boolean updatePeriodically) {
-        if (updatePeriodically) configureLoop(pidSettings, ffSettings, trapezoidProfileSettings);
-        double source;
-        if (ffController.getControlMode() == FFController.ControlMode.LINEAR_POSITION ||
-                ffController.getControlMode() == FFController.ControlMode.ANGULAR_POSITION) {
-            source = sparkBase.getEncoder().getPosition();
-        } else {
-            source = sparkBase.getEncoder().getVelocity();
-        }
-        sparkBase.getClosedLoopController().setReference(setpoint, controlMode.getSparkControlType(),
-                ClosedLoopSlot.kSlot0, ffController.calculate(source, setpoint));
-    }
-
-    @Override
-    public void pidSet(UnifiedControlMode controlMode, double setpoint, double acceleration, PIDSettings pidSettings,
-                       FFSettings ffSettings, boolean updatePeriodically) {
-        if (updatePeriodically) configureLoop(pidSettings, ffSettings,
-                TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS);
-        double source;
-        if (ffSettings.getControlMode() == FFController.ControlMode.LINEAR_POSITION ||
-                ffSettings.getControlMode() == FFController.ControlMode.ANGULAR_POSITION) {
-            source = sparkBase.getEncoder().getPosition();
-        } else {
-            source = sparkBase.getEncoder().getVelocity();
-        }
-        sparkBase.getClosedLoopController().setReference(setpoint, controlMode.getSparkControlType(),
-                ClosedLoopSlot.kSlot0, ffController.calculate(source, setpoint, acceleration));
-    }
-
-    @Override
-    public void pidSet(UnifiedControlMode controlMode, double setpoint, PIDSettings pidSettings,
-                       FFSettings ffSettings, boolean updatePeriodically) {
-        pidSet(controlMode, setpoint, 0, pidSettings, ffSettings, updatePeriodically);
-    }
-
-    @Override
-    public boolean onTarget(UnifiedControlMode controlMode, double tolerance, double setpoint) {
-        double value = switch (controlMode) {
-            case PERCENT_OUTPUT -> sparkBase.getAppliedOutput();
-            case VELOCITY -> getVelocity();
-            case CURRENT -> getCurrent();
-            case VOLTAGE -> getVoltage() * sparkBase.getAppliedOutput();
-            default -> getPosition();
+    public void set(UnifiedControlMode controlMode, double setpoint, double acceleration) {
+        boolean useFF = switch (controlMode) {
+            case CURRENT, VOLTAGE, DUTY_CYCLE -> false;
+            case POSITION, VELOCITY, TRAPEZOID_PROFILE -> true;
         };
-        return Math.abs(value - setpoint) <= tolerance;
+        if (useFF) {
+            double source = switch (ffController.getControlMode()) {
+                case LINEAR_POSITION, ANGULAR_POSITION -> get(UnifiedControlMode.POSITION);
+                case LINEAR_VELOCITY, ANGULAR_VELOCITY -> get(UnifiedControlMode.VELOCITY);
+            };
+            double ff = ffController.calculate(source, setpoint, acceleration);
+            sparkMax.getClosedLoopController().setSetpoint(setpoint, controlMode.getSparkControlType(),
+                    ClosedLoopSlot.kSlot0, ff);
+        } else {
+            sparkMax.getClosedLoopController().setSetpoint(setpoint, controlMode.getSparkControlType(),
+                    ClosedLoopSlot.kSlot0);
+        }
+    }
+
+    @Override
+    public void set(UnifiedControlMode controlMode, double setpoint) {
+        set(controlMode, setpoint, 0);
     }
 
     public void setPositionConversionFactor(double factor) {
         encoderConfig.positionConversionFactor(factor);
-        sparkBase.configure(sparkConfig.apply(encoderConfig), SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+        sparkMax.configure(sparkConfig.apply(encoderConfig), ResetMode.kNoResetSafeParameters,
+                PersistMode.kNoPersistParameters);
     }
 
     public void setVelocityConversionFactor(double factor) {
         encoderConfig.velocityConversionFactor(factor);
-        sparkBase.configure(sparkConfig.apply(encoderConfig), SparkBase.ResetMode.kNoResetSafeParameters,
-                SparkBase.PersistMode.kNoPersistParameters);
+        sparkMax.configure(sparkConfig.apply(encoderConfig), ResetMode.kNoResetSafeParameters,
+                PersistMode.kNoPersistParameters);
     }
 
     @Override
-    public double getPosition() {
-        return sparkBase.getEncoder().getPosition();
-    }
-
-    @Override
-    public double getVelocity() {
-        return sparkBase.getEncoder().getVelocity();
-    }
-
-    public double getVoltage() {
-        return sparkBase.getBusVoltage();
-    }
-
-    public double getCurrent() {
-        return sparkBase.getOutputCurrent();
+    public double get(UnifiedControlMode controlMode) {
+        return switch (controlMode) {
+            case VELOCITY -> sparkMax.getEncoder().getVelocity();
+            case POSITION, TRAPEZOID_PROFILE -> sparkMax.getEncoder().getPosition();
+            case CURRENT -> sparkMax.getOutputCurrent();
+            case DUTY_CYCLE -> sparkMax.getAppliedOutput();
+            case VOLTAGE -> sparkMax.getAppliedOutput() * sparkMax.getBusVoltage();
+        };
     }
 
     public SparkBase getDevice() {
-        return sparkBase;
+        return sparkMax;
     }
 }
