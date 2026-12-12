@@ -12,8 +12,9 @@ public class FFSettings {
     /**
      * Empty FeedForwardSettings, which effectively make the FeedForwardController do nothing.
      */
-    public static final FFSettings EMPTY_FF_SETTINGS = new FFSettings(
-            FFController.ControlMode.LINEAR_POSITION);
+    public static FFSettings EMPTY_FF_SETTINGS() {
+        return new FFSettings(FFController.ControlMode.LINEAR_POSITION);
+    }
 
     /**
      * The applied control mode.

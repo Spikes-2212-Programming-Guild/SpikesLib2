@@ -3,6 +3,7 @@ package spikeslib.control;
 /**
  * @author Tuval Rivkinind Barlev
  */
+// TODO - make sure all of the calculations are correct
 public class FFController {
 
     public enum ControlMode {

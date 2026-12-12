@@ -11,6 +11,7 @@ import java.awt.*;
  *
  * @author Camellia Lami
  */
+// TODO - fix not being able to control multiple strips (need to close a strip before changing a new one)
 @Deprecated(since = "2024", forRemoval = false)
 public class AddressableLEDWrapper {
 

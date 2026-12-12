@@ -74,7 +74,7 @@ public class MoveGenericSubsystemWithPID extends Command {
 
     public MoveGenericSubsystemWithPID(GenericSubsystem subsystem, Supplier<Double> setpoint, Supplier<Double> source,
                                        PIDSettings pidSettings) {
-        this(subsystem, setpoint, source, () -> 0.0, pidSettings, FFSettings.EMPTY_FF_SETTINGS);
+        this(subsystem, setpoint, source, () -> 0.0, pidSettings, FFSettings.EMPTY_FF_SETTINGS());
     }
 
     public MoveGenericSubsystemWithPID(GenericSubsystem subsystem, double setpoint, double source,

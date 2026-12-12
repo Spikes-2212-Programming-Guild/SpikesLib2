@@ -9,12 +9,6 @@ import spikeslib.motors.smart.UnifiedControlMode;
 
 import java.util.function.Supplier;
 
-/**
- * A command that moves a {@link SmartMotoredSubsystem} using its master motor controller's control loops.
- *
- * @author Yoel Perman Brilliant
- * @see SmartMotoredSubsystem
- */
 public class MoveSmartMotoredSubsystem extends Command {
 
     protected final SmartMotoredSubsystem subsystem;
@@ -50,29 +44,33 @@ public class MoveSmartMotoredSubsystem extends Command {
                 controlMode, setpoint, updatePeriodically);
     }
 
-    @Override
-    public void initialize() {
-        subsystem.configureLoop(pidSettings, ffSettings, trapezoidProfileSettings);
+    public MoveSmartMotoredSubsystem(SmartMotoredSubsystem subsystem, UnifiedControlMode controlMode,
+                                     Supplier<Double> setpoint) {
+        this(subsystem, PIDSettings.EMPTY_PID_SETTINGS(), FFSettings.EMPTY_FF_SETTINGS(),
+                controlMode, setpoint, false);
     }
 
-    /**
-     * Updates any control loops running on the subsystem.
-     */
+    @Override
+    public void initialize() {
+        subsystem.configureClosedLoop(pidSettings, ffSettings, trapezoidProfileSettings);
+    }
+
     @Override
     public void execute() {
-        subsystem.pidSet(controlMode, setpoint.get(),
-                pidSettings, ffSettings, trapezoidProfileSettings, updatePeriodically);
+        subsystem.set(controlMode, setpoint.get());
+        if (updatePeriodically) {
+            subsystem.configureClosedLoop(pidSettings, ffSettings, trapezoidProfileSettings);
+        }
     }
 
     @Override
     public void end(boolean interrupted) {
-        subsystem.finish();
+        subsystem.stop();
     }
 
     @Override
     public boolean isFinished() {
-        if (!subsystem.onTarget(controlMode, pidSettings.getTolerance(), setpoint.get()) ||
-                !subsystem.canMove(subsystem.getSpeed())) {
+        if (!subsystem.onSetpoint(controlMode, pidSettings.getTolerance(), setpoint.get())) {
             lastTimeNotOnTarget = Timer.getFPGATimestamp();
         }
         return Timer.getFPGATimestamp() - lastTimeNotOnTarget >= pidSettings.getWaitTime();

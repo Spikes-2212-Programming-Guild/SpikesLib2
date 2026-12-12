@@ -138,8 +138,8 @@ public class DriveTankWithPID extends Command {
                             Supplier<Double> leftSetpoint, Supplier<Double> rightSetpoint,
                             Supplier<Double> leftSource, Supplier<Double> rightSource) {
         this(drivetrain, leftPIDSettings, rightPIDSettings, leftSetpoint, rightSetpoint, leftSource, rightSource,
-                () -> 0.0, () -> 0.0, FFSettings.EMPTY_FF_SETTINGS,
-                FFSettings.EMPTY_FF_SETTINGS);
+                () -> 0.0, () -> 0.0, FFSettings.EMPTY_FF_SETTINGS(),
+                FFSettings.EMPTY_FF_SETTINGS());
     }
 
     public DriveTankWithPID(TankDrivetrain drivetrain, PIDSettings leftPIDSettings, PIDSettings rightPIDSettings,
@@ -156,8 +156,8 @@ public class DriveTankWithPID extends Command {
                             double leftSetpoint, double rightSetpoint, Supplier<Double> leftSource,
                             Supplier<Double> rightSource) {
         this(drivetrain, leftPIDSettings, rightPIDSettings, () -> leftSetpoint, () -> rightSetpoint, () -> 0.0,
-                () -> 0.0, leftSource, rightSource, FFSettings.EMPTY_FF_SETTINGS,
-                FFSettings.EMPTY_FF_SETTINGS);
+                () -> 0.0, leftSource, rightSource, FFSettings.EMPTY_FF_SETTINGS(),
+                FFSettings.EMPTY_FF_SETTINGS());
     }
 
     public DriveTankWithPID(TankDrivetrain drivetrain, PIDSettings leftPIDSettings, PIDSettings rightPIDSettings,

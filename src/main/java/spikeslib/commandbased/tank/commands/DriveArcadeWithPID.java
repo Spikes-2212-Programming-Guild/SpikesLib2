@@ -104,7 +104,7 @@ public class DriveArcadeWithPID extends Command {
 
     public DriveArcadeWithPID(TankDrivetrain drivetrain, Supplier<Double> source, Supplier<Double> setpoint,
                               Supplier<Double> moveValue, PIDSettings pidSettings) {
-        this(drivetrain, source, setpoint, () -> 0.0, moveValue, pidSettings, FFSettings.EMPTY_FF_SETTINGS);
+        this(drivetrain, source, setpoint, () -> 0.0, moveValue, pidSettings, FFSettings.EMPTY_FF_SETTINGS());
     }
 
     public DriveArcadeWithPID(TankDrivetrain drivetrain, Supplier<Double> source, double setpoint,
