@@ -28,7 +28,7 @@ public class SparkWrapper implements SmartMotorController {
         sparkMax = new SparkMax(deviceID, SparkLowLevel.MotorType.kBrushless);
         sparkConfig = new SparkMaxConfig();
         configAccessor = sparkMax.configAccessor;
-        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS);
+        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS());
         closedLoopConfig = new ClosedLoopConfig();
         encoderConfig = new EncoderConfig();
     }
@@ -57,7 +57,7 @@ public class SparkWrapper implements SmartMotorController {
         sparkConfig = new SparkMaxConfig();
         closedLoopConfig = new ClosedLoopConfig();
         encoderConfig = new EncoderConfig();
-        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS);
+        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS());
         lastPIDSettings = PIDSettings.EMPTY_PID_SETTINGS();
         sparkConfig.idleMode(UnifiedIdleMode.COAST.getSparkIdleMode());
         sparkMax.configure(sparkConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
