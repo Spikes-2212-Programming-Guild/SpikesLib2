@@ -94,7 +94,7 @@ public class TalonFXWrapper implements SmartMotorController {
             case LINEAR_POSITION, ANGULAR_POSITION -> StaticFeedforwardSignValue.UseClosedLoopSign;
             case LINEAR_VELOCITY, ANGULAR_VELOCITY -> StaticFeedforwardSignValue.UseVelocitySign;
         };
-        if (hasFFChanged(ffSettings, kGType, kSType)) return;
+        if (!hasFFChanged(ffSettings, kGType, kSType)) return;
         closedLoopConfig.kS = ffSettings.kS();
         closedLoopConfig.kV = ffSettings.kV();
         closedLoopConfig.kA = ffSettings.kA();
@@ -106,7 +106,7 @@ public class TalonFXWrapper implements SmartMotorController {
 
     @Override
     public void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings) {
-        if (hasTrapezoidChanged(trapezoidProfileSettings)) {
+        if (!hasTrapezoidChanged(trapezoidProfileSettings)) {
             return;
         }
         profileConfig.MotionMagicAcceleration = trapezoidProfileSettings.maxAcceleration();
