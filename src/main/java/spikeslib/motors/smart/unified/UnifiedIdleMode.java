@@ -1,4 +1,4 @@
-package spikeslib.motors.smart;
+package spikeslib.motors.smart.unified;
 
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.revrobotics.spark.config.SparkBaseConfig;

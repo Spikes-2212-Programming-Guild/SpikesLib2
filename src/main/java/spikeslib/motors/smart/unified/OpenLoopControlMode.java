@@ -1,4 +1,4 @@
-package spikeslib.motors.smart;
+package spikeslib.motors.smart.unified;
 
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.DutyCycleOut;

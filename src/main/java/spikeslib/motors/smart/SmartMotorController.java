@@ -4,6 +4,8 @@ import edu.wpi.first.math.MathUtil;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
+import spikeslib.motors.smart.unified.UnifiedControlMode;
+import spikeslib.motors.smart.unified.UnifiedIdleMode;
 
 public interface SmartMotorController {
 
@@ -22,10 +24,10 @@ public interface SmartMotorController {
     void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings);
 
     default void configureClosedLoop(PIDSettings pidSettings, FFSettings ffSettings,
-                                     TrapezoidProfileSettings trapezoidProfileSettings) {
+                                     TrapezoidProfileSettings profileSettings) {
         configurePID(pidSettings);
         configureFF(ffSettings);
-        configureTrapezoid(trapezoidProfileSettings);
+        configureTrapezoid(profileSettings);
     }
 
     void setEncoderPosition(double encoderPosition);

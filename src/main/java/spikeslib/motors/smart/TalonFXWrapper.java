@@ -11,11 +11,16 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
+import spikeslib.motors.smart.unified.ClosedLoopControlMode;
+import spikeslib.motors.smart.unified.OpenLoopControlMode;
+import spikeslib.motors.smart.unified.UnifiedControlMode;
+import spikeslib.motors.smart.unified.UnifiedIdleMode;
 
 public class TalonFXWrapper implements SmartMotorController {
 
     protected final TalonFX talonFX;
     protected Slot0Configs closedLoopConfig;
+    protected MotionMagicConfigs profileConfig;
     protected MotorOutputConfigs motorOutputConfigs;
 
     public TalonFXWrapper(int deviceId, CANBus canbus) {
@@ -27,14 +32,17 @@ public class TalonFXWrapper implements SmartMotorController {
     public void restoreFactoryDefaults() {
         closedLoopConfig = new Slot0Configs();
         motorOutputConfigs = new MotorOutputConfigs().withInverted(InvertedValue.CounterClockwise_Positive);
+        profileConfig = new MotionMagicConfigs();
         talonFX.getConfigurator().apply(new TalonFXConfiguration());
         setIdleMode(UnifiedIdleMode.COAST);
     }
 
     @Override
     public void setInverted(boolean inverted) {
-        talonFX.getConfigurator().apply(motorOutputConfigs.withInverted(inverted ?
-                InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive));
+        motorOutputConfigs.Inverted = inverted
+                ? InvertedValue.Clockwise_Positive
+                : InvertedValue.CounterClockwise_Positive;
+        talonFX.getConfigurator().apply(motorOutputConfigs);
     }
 
     @Override
@@ -49,35 +57,48 @@ public class TalonFXWrapper implements SmartMotorController {
 
     @Override
     public void configurePID(PIDSettings pidSettings) {
-        if (closedLoopConfig.kP == pidSettings.getkP()
-                && closedLoopConfig.kI == pidSettings.getkI()
-                && closedLoopConfig.kD == pidSettings.getkD()) {
+        if (hasPIDChanged(pidSettings)) {
             return;
         }
-        closedLoopConfig.kP = pidSettings.getkP();
-        closedLoopConfig.kI = pidSettings.getkI();
-        closedLoopConfig.kD = pidSettings.getkD();
+        closedLoopConfig.kP = pidSettings.kP();
+        closedLoopConfig.kI = pidSettings.kI();
+        closedLoopConfig.kD = pidSettings.kD();
         talonFX.getConfigurator().apply(closedLoopConfig);
+    }
+
+    private boolean hasPIDChanged(PIDSettings settings) {
+        return closedLoopConfig.kP != settings.kP()
+                || closedLoopConfig.kI != settings.kI()
+                || closedLoopConfig.kD != settings.kD();
+    }
+
+    private boolean hasTrapezoidChanged(TrapezoidProfileSettings settings) {
+        return profileConfig.MotionMagicAcceleration != settings.maxAcceleration()
+                || profileConfig.MotionMagicCruiseVelocity != settings.maxVelocity()
+                || profileConfig.MotionMagicJerk != settings.curve();
+    }
+
+    private boolean hasFFChanged(FFSettings ffSettings, GravityTypeValue kGType, StaticFeedforwardSignValue kSType) {
+        return closedLoopConfig.kS != ffSettings.kS() || closedLoopConfig.kV != ffSettings.kV()
+                || closedLoopConfig.kA != ffSettings.kA() || closedLoopConfig.kG != ffSettings.kG()
+                || closedLoopConfig.GravityType != kGType || closedLoopConfig.StaticFeedforwardSign != kSType;
     }
 
     @Override
     public void configureFF(FFSettings ffSettings) {
-        GravityTypeValue kGType = switch (ffSettings.getControlMode()) {
+        GravityTypeValue kGType = switch (ffSettings.controlMode()) {
             case LINEAR_POSITION, LINEAR_VELOCITY -> GravityTypeValue.Elevator_Static;
             case ANGULAR_POSITION, ANGULAR_VELOCITY -> GravityTypeValue.Arm_Cosine;
         };
-        StaticFeedforwardSignValue kSType = switch (ffSettings.getControlMode()) {
+        StaticFeedforwardSignValue kSType = switch (ffSettings.controlMode()) {
             case LINEAR_POSITION, ANGULAR_POSITION -> StaticFeedforwardSignValue.UseClosedLoopSign;
             case LINEAR_VELOCITY, ANGULAR_VELOCITY -> StaticFeedforwardSignValue.UseVelocitySign;
         };
-        if (closedLoopConfig.kS == ffSettings.getkS() && closedLoopConfig.kV == ffSettings.getkV()
-                && closedLoopConfig.kA == ffSettings.getkA() && closedLoopConfig.kG == ffSettings.getkG()
-                && closedLoopConfig.GravityType == kGType && closedLoopConfig.StaticFeedforwardSign == kSType) return;
-
-        closedLoopConfig.kS = ffSettings.getkS();
-        closedLoopConfig.kV = ffSettings.getkV();
-        closedLoopConfig.kA = ffSettings.getkA();
-        closedLoopConfig.kG = ffSettings.getkG();
+        if (hasFFChanged(ffSettings, kGType, kSType)) return;
+        closedLoopConfig.kS = ffSettings.kS();
+        closedLoopConfig.kV = ffSettings.kV();
+        closedLoopConfig.kA = ffSettings.kA();
+        closedLoopConfig.kG = ffSettings.kG();
         closedLoopConfig.GravityType = kGType;
         closedLoopConfig.StaticFeedforwardSign = kSType;
         talonFX.getConfigurator().apply(closedLoopConfig);
@@ -85,11 +106,13 @@ public class TalonFXWrapper implements SmartMotorController {
 
     @Override
     public void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings) {
-        MotionMagicConfigs config = new MotionMagicConfigs();
-        config.MotionMagicAcceleration = trapezoidProfileSettings.getMaxAcceleration();
-        config.MotionMagicCruiseVelocity = trapezoidProfileSettings.getMaxVelocity();
-        config.MotionMagicJerk = trapezoidProfileSettings.getCurve();
-        talonFX.getConfigurator().apply(config);
+        if (hasTrapezoidChanged(trapezoidProfileSettings)) {
+            return;
+        }
+        profileConfig.MotionMagicAcceleration = trapezoidProfileSettings.maxAcceleration();
+        profileConfig.MotionMagicCruiseVelocity = trapezoidProfileSettings.maxVelocity();
+        profileConfig.MotionMagicJerk = trapezoidProfileSettings.curve();
+        talonFX.getConfigurator().apply(profileConfig);
     }
 
     @Override

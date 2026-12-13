@@ -11,6 +11,10 @@ import spikeslib.control.FFController;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
+import spikeslib.motors.smart.unified.ClosedLoopControlMode;
+import spikeslib.motors.smart.unified.OpenLoopControlMode;
+import spikeslib.motors.smart.unified.UnifiedControlMode;
+import spikeslib.motors.smart.unified.UnifiedIdleMode;
 
 // TODO - fix the way the code applies the config (not persistent, and repeats)
 public class SparkWrapper implements SmartMotorController {
@@ -22,13 +26,14 @@ public class SparkWrapper implements SmartMotorController {
     private ClosedLoopConfig closedLoopConfig;
     private EncoderConfig encoderConfig;
 
-    private PIDSettings lastPIDSettings = PIDSettings.EMPTY_PID_SETTINGS();
+    private PIDSettings lastPIDSettings;
+    private TrapezoidProfileSettings lastTrapezoidSettings;
 
     public SparkWrapper(int deviceID) {
         sparkMax = new SparkMax(deviceID, SparkLowLevel.MotorType.kBrushless);
         sparkConfig = new SparkMaxConfig();
         configAccessor = sparkMax.configAccessor;
-        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS());
+        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS);
         closedLoopConfig = new ClosedLoopConfig();
         encoderConfig = new EncoderConfig();
     }
@@ -42,10 +47,6 @@ public class SparkWrapper implements SmartMotorController {
         sparkMax.configure(sparkConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
-    public ClosedLoopConfig getClosedLoopConfiguration() {
-        return closedLoopConfig;
-    }
-
     public void applyClosedLoopConfig(ClosedLoopConfig newConfig) {
         closedLoopConfig.apply(newConfig);
         sparkMax.configure(sparkConfig.apply(closedLoopConfig),
@@ -54,11 +55,12 @@ public class SparkWrapper implements SmartMotorController {
 
     @Override
     public void restoreFactoryDefaults() {
+        lastPIDSettings = null;
+        lastTrapezoidSettings = null;
         sparkConfig = new SparkMaxConfig();
         closedLoopConfig = new ClosedLoopConfig();
         encoderConfig = new EncoderConfig();
-        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS());
-        lastPIDSettings = PIDSettings.EMPTY_PID_SETTINGS();
+        ffController = new FFController(FFSettings.EMPTY_FF_SETTINGS);
         sparkConfig.idleMode(UnifiedIdleMode.COAST.getSparkIdleMode());
         sparkMax.configure(sparkConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     }
@@ -97,28 +99,36 @@ public class SparkWrapper implements SmartMotorController {
     }
 
     @Override
-    public void configurePID(PIDSettings pidSettings) {
-        if (pidSettings.equals(lastPIDSettings)) return;
-        lastPIDSettings = new PIDSettings(pidSettings);
-
-        closedLoopConfig.pid(pidSettings.getkP(), pidSettings.getkI(), pidSettings.getkD());
-        closedLoopConfig.iZone(pidSettings.getIZone());
-        sparkMax.configure(sparkConfig.apply(closedLoopConfig), ResetMode.kNoResetSafeParameters,
-                PersistMode.kNoPersistParameters);
-    }
-
-    @Override
-    public void configureFF(FFSettings ffSettings) {
-        ffController = new FFController(ffSettings);
-    }
-
-    @Override
-    public void configureTrapezoid(TrapezoidProfileSettings trapezoidProfileSettings) {
-        closedLoopConfig.maxMotion
-                .cruiseVelocity(trapezoidProfileSettings.getMaxVelocity())
-                .maxAcceleration(trapezoidProfileSettings.getMaxAcceleration());
+    public void configurePID(PIDSettings settings) {
+        if (!hasPIDChanged(settings)) return;
+        closedLoopConfig.pid(settings.kP(), settings.kI(), settings.kD());
+        closedLoopConfig.iZone(settings.iZone());
         sparkMax.configure(sparkConfig.apply(closedLoopConfig),
                 ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
+        lastPIDSettings = settings;
+    }
+
+    @Override
+    public void configureFF(FFSettings settings) {
+        ffController = new FFController(settings);
+    }
+
+    @Override
+    public void configureTrapezoid(TrapezoidProfileSettings settings) {
+        if (!hasTrapezoidChanged(settings)) return;
+        closedLoopConfig.maxMotion.cruiseVelocity(
+                settings.maxVelocity()).maxAcceleration(settings.maxAcceleration());
+        sparkMax.configure(sparkConfig.apply(closedLoopConfig),
+                ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
+        lastTrapezoidSettings = settings;
+    }
+
+    private boolean hasPIDChanged(PIDSettings settings) {
+        return !settings.equals(lastPIDSettings);
+    }
+
+    private boolean hasTrapezoidChanged(TrapezoidProfileSettings settings) {
+        return !settings.equals(lastTrapezoidSettings);
     }
 
     @Override

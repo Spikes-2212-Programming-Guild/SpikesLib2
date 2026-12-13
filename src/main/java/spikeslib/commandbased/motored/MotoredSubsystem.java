@@ -6,8 +6,8 @@ import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
 import spikeslib.motors.smart.SmartMotorController;
 import spikeslib.motors.smart.SmartMotorControllerGroup;
-import spikeslib.motors.smart.UnifiedControlMode;
-import spikeslib.motors.smart.UnifiedIdleMode;
+import spikeslib.motors.smart.unified.UnifiedControlMode;
+import spikeslib.motors.smart.unified.UnifiedIdleMode;
 
 public class MotoredSubsystem extends DashboardSubsystem {
 
@@ -31,8 +31,8 @@ public class MotoredSubsystem extends DashboardSubsystem {
     }
 
     public void configureClosedLoop(PIDSettings pidSettings, FFSettings ffSettings,
-                                    TrapezoidProfileSettings trapezoidProfileSettings) {
-        smartMotorControllerGroup.configureClosedLoop(pidSettings, ffSettings, trapezoidProfileSettings);
+                                    TrapezoidProfileSettings profileSettings) {
+        smartMotorControllerGroup.configureClosedLoop(pidSettings, ffSettings, profileSettings);
     }
 
     public void set(UnifiedControlMode controlMode, double setpoint) {

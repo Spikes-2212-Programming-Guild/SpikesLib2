@@ -53,7 +53,7 @@ public class FFController {
     }
 
     public FFController(FFSettings settings) {
-        this(settings.getkS(), settings.getkV(), settings.getkA(), settings.getkG(), settings.getControlMode());
+        this(settings.kS(), settings.kV(), settings.kA(), settings.kG(), settings.controlMode());
     }
 
     public void setGains(double kV, double kA) {
@@ -75,8 +75,8 @@ public class FFController {
     }
 
     public void setGains(FFSettings ffSettings) {
-        setGains(ffSettings.getkS(), ffSettings.getkV(), ffSettings.getkA(),
-                ffSettings.getkG());
+        setGains(ffSettings.kS(), ffSettings.kV(), ffSettings.kA(),
+                ffSettings.kG());
     }
 
     public double getkS() {

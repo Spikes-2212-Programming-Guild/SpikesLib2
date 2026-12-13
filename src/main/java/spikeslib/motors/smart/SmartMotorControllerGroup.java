@@ -3,6 +3,8 @@ package spikeslib.motors.smart;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
+import spikeslib.motors.smart.unified.UnifiedControlMode;
+import spikeslib.motors.smart.unified.UnifiedIdleMode;
 
 import java.util.List;
 

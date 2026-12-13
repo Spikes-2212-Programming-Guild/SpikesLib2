@@ -3,7 +3,7 @@ package spikeslib.commandbased.motored;
 
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
-import spikeslib.motors.smart.OpenLoopControlMode;
+import spikeslib.motors.smart.unified.OpenLoopControlMode;
 
 import java.util.function.Supplier;
 
@@ -27,8 +27,7 @@ public class OpenLoopCommand extends Command {
         this.lastTimeNotOnTarget = 0;
     }
 
-    public OpenLoopCommand(MotoredSubsystem subsystem, OpenLoopControlMode controlMode,
-                           Supplier<Double> setpoint) {
+    public OpenLoopCommand(MotoredSubsystem subsystem, OpenLoopControlMode controlMode, Supplier<Double> setpoint) {
         this(subsystem, controlMode, setpoint, () -> 0.0, () -> 0.0);
     }
 
