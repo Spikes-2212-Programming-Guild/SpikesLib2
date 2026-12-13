@@ -57,7 +57,7 @@ public class TalonFXWrapper implements SmartMotorController {
 
     @Override
     public void configurePID(PIDSettings pidSettings) {
-        if (hasPIDChanged(pidSettings)) {
+        if (!hasPIDChanged(pidSettings)) {
             return;
         }
         closedLoopConfig.kP = pidSettings.kP();
