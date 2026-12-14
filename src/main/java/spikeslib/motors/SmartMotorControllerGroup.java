@@ -37,8 +37,8 @@ public class SmartMotorControllerGroup implements SmartMotorController {
     }
 
     @Override
-    public void stop() {
-        motorControllers.forEach(SmartMotorController::stop);
+    public void stopMotor() {
+        motorControllers.forEach(SmartMotorController::stopMotor);
     }
 
     @Override
@@ -54,6 +54,11 @@ public class SmartMotorControllerGroup implements SmartMotorController {
     @Override
     public void setInverted(boolean inverted) {
         motorControllers.forEach(m -> m.setInverted(inverted));
+    }
+
+    @Override
+    public boolean getInverted() {
+        return motorControllers.get(0).getInverted();
     }
 
     @Override

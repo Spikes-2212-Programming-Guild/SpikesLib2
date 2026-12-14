@@ -8,11 +8,13 @@ import spikeslib.control.TrapezoidProfileSettings;
 import spikeslib.motors.unified.UnifiedControlMode;
 import spikeslib.motors.unified.UnifiedIdleMode;
 
-public interface SmartMotorController {
+public interface SmartMotorController extends MotorController {
 
     void resetMotorConfig();
 
     void setInverted(boolean inverted);
+
+    boolean getInverted();
 
     void setIdleMode(UnifiedIdleMode idleMode);
 
@@ -37,11 +39,31 @@ public interface SmartMotorController {
 
     void set(UnifiedControlMode controlMode, double setpoint);
 
-    void stop();
+    void stopMotor();
 
     double get(UnifiedControlMode controlMode);
 
     default boolean atSetpoint(UnifiedControlMode controlMode, double tolerance, double setpoint) {
         return MathUtil.isNear(setpoint, get(controlMode), tolerance);
+    }
+
+    @Override
+    default void set(double speed) {
+        set(UnifiedControlMode.DUTY_CYCLE, speed);
+    }
+
+    @Override
+    default void setVoltage(double outputVolts) {
+        set(UnifiedControlMode.VOLTAGE, outputVolts);
+    }
+
+    @Override
+    default double get() {
+        return get(UnifiedControlMode.DUTY_CYCLE);
+    }
+
+    @Override
+    default void disable() {
+        stopMotor();
     }
 }

@@ -74,6 +74,11 @@ public class TalonFXWrapper implements SmartMotorController {
     }
 
     @Override
+    public boolean getInverted() {
+        return getFromMotorOutputConfig(c -> c.Inverted == InvertedValue.Clockwise_Positive);
+    }
+
+    @Override
     public void setIdleMode(UnifiedIdleMode idleMode) {
         changeMotorOutputConfig(c -> c.withNeutralMode(idleMode.getTalonFXIdleMode()));
     }
@@ -161,7 +166,7 @@ public class TalonFXWrapper implements SmartMotorController {
     }
 
     @Override
-    public void stop() {
+    public void stopMotor() {
         talonFX.stopMotor();
     }
 

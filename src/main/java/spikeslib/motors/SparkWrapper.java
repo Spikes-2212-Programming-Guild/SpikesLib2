@@ -87,6 +87,7 @@ public class SparkWrapper implements SmartMotorController {
         changeSettings(c -> c.inverted(inverted));
     }
 
+    @Override
     public boolean getInverted() {
         return sparkMax.configAccessor.getInverted();
     }
@@ -193,7 +194,7 @@ public class SparkWrapper implements SmartMotorController {
     }
 
     @Override
-    public void stop() {
+    public void stopMotor() {
         sparkMax.stopMotor();
     }
 
