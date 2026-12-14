@@ -13,11 +13,11 @@ import spikeslib.dashboard.RootNamespace;
 public abstract class DashboardSubsystem extends SubsystemBase {
 
     protected final Namespace namespace;
-    protected final boolean updateNamespacePeriodically;
+    protected final boolean updateNamespace;
 
-    public DashboardSubsystem(String namespaceName, boolean updateNamespacePeriodically) {
+    public DashboardSubsystem(String namespaceName, boolean updateNamespace) {
         this.namespace = new RootNamespace(namespaceName);
-        this.updateNamespacePeriodically = updateNamespacePeriodically;
+        this.updateNamespace = updateNamespace;
     }
     
     public DashboardSubsystem(String namespaceName) {
@@ -26,7 +26,7 @@ public abstract class DashboardSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        if (updateNamespacePeriodically) {
+        if (updateNamespace) {
             namespace.update();
         }
     }
