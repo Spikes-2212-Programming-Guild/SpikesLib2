@@ -1,0 +1,70 @@
+package spikeslib.commandbased.motored;
+
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj.Timer;
+import spikeslib.control.*;
+import spikeslib.motors.unified.UnifiedControlMode;
+
+import java.util.function.Supplier;
+
+public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
+
+    protected final PIDController pidController;
+    protected final FFController ffController;
+    protected final Supplier<Double> source;
+    protected final Supplier<PIDSettings> pidSettings;
+    protected final Supplier<FFSettings> ffSettings;
+    protected final Supplier<TrapezoidProfileSettings> trapezoidSettings;
+    protected final Supplier<SetpointSettings> setpointSettings;
+    private double lastTimeNotOnTarget;
+
+    public MoveMotoredSubsystemWithExternalPID(MotoredSubsystem subsystem, UnifiedControlMode controlMode,
+                                               Supplier<Double> setpoint, Supplier<Double> source,
+                                               Supplier<PIDSettings> pidSettings, Supplier<FFSettings> ffSettings,
+                                               Supplier<TrapezoidProfileSettings> trapezoidSettings,
+                                               Supplier<SetpointSettings> setpointSettings) {
+        super(subsystem, controlMode, setpoint);
+        this.source = source;
+        this.pidSettings = pidSettings;
+        this.ffSettings = ffSettings;
+        this.trapezoidSettings = trapezoidSettings;
+        this.setpointSettings = setpointSettings;
+        this.pidController = PIDSettings.buildController(pidSettings.get());
+        this.ffController = new FFController(ffSettings.get());
+    }
+
+    public MoveMotoredSubsystemWithExternalPID(MotoredSubsystem subsystem, Supplier<Double> setpoint,
+                                               Supplier<Double> source, Supplier<PIDSettings> pidSettings,
+                                               Supplier<FFSettings> ffSettings,
+                                               Supplier<TrapezoidProfileSettings> trapezoidSettings,
+                                               Supplier<SetpointSettings> setpointSettings) {
+        this(subsystem, UnifiedControlMode.DUTY_CYCLE, setpoint, source, pidSettings, ffSettings, trapezoidSettings,
+                setpointSettings);
+    }
+
+    @Override
+    public void initialize() {
+        updateClosedLoopSettings();
+        lastTimeNotOnTarget = Timer.getFPGATimestamp();
+    }
+
+    @Override
+    public void execute() {
+        super.execute();
+        updateClosedLoopSettings();
+    }
+
+    protected void updateClosedLoopSettings() {
+        PIDSettings.updateControllerGains(pidController, pidSettings.get());
+        ffController.setGains(ffSettings.get());
+    }
+
+    public boolean isFinished() {
+        if (MathUtil.isNear(setpoint.get(), source.get(), setpointSettings.get().tolerance())) {
+            lastTimeNotOnTarget = Timer.getFPGATimestamp();
+            return false;
+        }
+        return Timer.getFPGATimestamp() - lastTimeNotOnTarget >= setpointSettings.get().waitTime();
+    }
+}

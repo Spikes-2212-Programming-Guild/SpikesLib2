@@ -14,6 +14,7 @@ import java.util.function.Function;
  * @see ControlModeValue
  * @see SparkBase.ControlType
  */
+// TODO - maybe change it so it only includes closed-loop control modes?
 public enum UnifiedControlMode {
 
     CURRENT(TorqueCurrentFOC::new, SparkBase.ControlType.kCurrent),

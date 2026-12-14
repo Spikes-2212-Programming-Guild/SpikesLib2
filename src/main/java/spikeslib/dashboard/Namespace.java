@@ -7,6 +7,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
+import spikeslib.control.SetpointSettings;
 import spikeslib.control.TrapezoidProfileSettings;
 
 import java.util.function.Supplier;
@@ -113,6 +114,15 @@ public interface Namespace {
                 name + " max velocity", initialSettings.maxVelocity());
         Supplier<Double> curve = child.addTunableDouble(name + " curve", initialSettings.curve());
         return () -> new TrapezoidProfileSettings(maxAcceleration.get(), maxVelocity.get(), curve.get());
+    }
+
+    default Supplier<SetpointSettings> addSetpointNamespace(String name, SetpointSettings initialSettings) {
+        ChildNamespace child = addChild(name);
+        Supplier<Double> tolerance = child.addTunableDouble(
+                name + " tolerance", initialSettings.tolerance());
+        Supplier<Double> waitTime = child.addTunableDouble(
+                name + " wait time", initialSettings.waitTime());
+        return () -> new SetpointSettings(tolerance.get(), waitTime.get());
     }
 
     void update();
