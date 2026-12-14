@@ -5,7 +5,6 @@ import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.struct.Struct;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import spikeslib.control.ClosedLoopSettings;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
@@ -86,19 +85,6 @@ public interface Namespace {
 
     default boolean getBoolean(String name) {
         return getBoolean(name, false);
-    }
-
-    default Supplier<ClosedLoopSettings> addClosedLoopNamespace(String name, ClosedLoopSettings initialSettings) {
-        ChildNamespace child = addChild(name);
-        Supplier<PIDSettings> pidSettings = child.addPIDNamespace(name + " pid", initialSettings.pidSettings());
-        Supplier<FFSettings> ffSettings = child.addFFNamespace(name + " ff", initialSettings.ffSettings());
-        Supplier<TrapezoidProfileSettings> profileSettings = child.addTrapezoidNamespace(
-                name + " profile", initialSettings.profileSettings());
-        Supplier<Double> tolerance = child.addTunableDouble(name + " tolerance", 0);
-        Supplier<Double> waitTime = child.addTunableDouble(name + " wait time", 0);
-
-        return () -> new ClosedLoopSettings(pidSettings.get(), ffSettings.get(), profileSettings.get(),
-                tolerance.get(), waitTime.get());
     }
 
     default Supplier<PIDSettings> addPIDNamespace(String name, PIDSettings initialSettings) {

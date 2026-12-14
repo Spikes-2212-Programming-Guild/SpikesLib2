@@ -1,7 +1,5 @@
 package spikeslib.commandbased;
 
-import spikeslib.dashboard.Namespace;
-import spikeslib.dashboard.RootNamespace;
 import edu.wpi.first.wpilibj.DoubleSolenoid;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.Subsystem;
@@ -17,14 +15,10 @@ public class DoubleSolenoidSubsystem extends DashboardSubsystem {
     private final DoubleSolenoid doubleSolenoid;
     private final boolean inverted;
 
-    public DoubleSolenoidSubsystem(Namespace namespace, DoubleSolenoid doubleSolenoid, boolean inverted) {
-        super(namespace);
+    public DoubleSolenoidSubsystem(String namespaceName, DoubleSolenoid doubleSolenoid, boolean inverted) {
+        super(namespaceName);
         this.doubleSolenoid = doubleSolenoid;
         this.inverted = inverted;
-    }
-
-    public DoubleSolenoidSubsystem(String namespaceName, DoubleSolenoid doubleSolenoid, boolean inverted) {
-        this(new RootNamespace(namespaceName), doubleSolenoid, inverted);
     }
 
     /**

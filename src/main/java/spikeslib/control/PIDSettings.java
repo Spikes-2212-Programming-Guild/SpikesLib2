@@ -4,9 +4,7 @@ import edu.wpi.first.math.controller.PIDController;
 
 public record PIDSettings(double kP, double kI, double kD, double iZone) {
 
-    public static PIDSettings EMPTY_PID_SETTINGS() {
-        return new PIDSettings(0, 0, 0, 0);
-    }
+    public static PIDSettings EMPTY_PID_SETTINGS = new PIDSettings(0, 0, 0, 0);
 
     public PIDSettings(double kP, double kD) {
         this(kP, 0, kD, 0);
