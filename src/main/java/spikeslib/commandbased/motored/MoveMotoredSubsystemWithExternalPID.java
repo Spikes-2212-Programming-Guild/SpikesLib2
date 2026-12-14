@@ -8,6 +8,7 @@ import spikeslib.motors.unified.UnifiedControlMode;
 
 import java.util.function.Supplier;
 
+// TODO - make sure periodically updating the loop isn't too computationally heavy
 public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
 
     protected final PIDController pidController;
