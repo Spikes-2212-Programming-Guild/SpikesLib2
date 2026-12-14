@@ -3,7 +3,8 @@ package spikeslib.motors;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
-import spikeslib.motors.unified.UnifiedControlMode;
+import spikeslib.motors.unified.ControlType;
+import spikeslib.motors.unified.SetpointType;
 import spikeslib.motors.unified.UnifiedIdleMode;
 
 import java.util.List;
@@ -32,8 +33,13 @@ public class SmartMotorControllerGroup implements SmartMotorController {
     }
 
     @Override
-    public void set(UnifiedControlMode controlMode, double setpoint) {
-        motorControllers.forEach(m -> m.set(controlMode, setpoint));
+    public void set(SetpointType setpointType, double setpoint) {
+        motorControllers.forEach(m -> m.set(setpointType, setpoint));
+    }
+
+    @Override
+    public void set(ControlType controlType, double setpoint) {
+        motorControllers.forEach(m -> m.set(controlType, setpoint));
     }
 
     @Override
@@ -42,8 +48,13 @@ public class SmartMotorControllerGroup implements SmartMotorController {
     }
 
     @Override
-    public double get(UnifiedControlMode controlMode) {
-        return motorControllers.get(0).get(controlMode);
+    public double get(ControlType controlType) {
+        return motorControllers.get(0).get(controlType);
+    }
+
+    @Override
+    public double get(SetpointType setpointType) {
+        return motorControllers.get(0).get(setpointType);
     }
 
     @Override
@@ -72,7 +83,7 @@ public class SmartMotorControllerGroup implements SmartMotorController {
     }
 
     @Override
-    public boolean atSetpoint(UnifiedControlMode controlMode, double tolerance, double setpoint) {
+    public boolean atSetpoint(SetpointType controlMode, double tolerance, double setpoint) {
         return motorControllers.stream().allMatch(m ->
                 m.atSetpoint(controlMode, tolerance, setpoint));
     }

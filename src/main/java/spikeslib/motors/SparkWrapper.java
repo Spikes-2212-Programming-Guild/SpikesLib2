@@ -15,7 +15,8 @@ import spikeslib.control.FFController;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
-import spikeslib.motors.unified.UnifiedControlMode;
+import spikeslib.motors.unified.ControlType;
+import spikeslib.motors.unified.SetpointType;
 import spikeslib.motors.unified.UnifiedIdleMode;
 
 import java.util.function.Consumer;
@@ -142,17 +143,10 @@ public class SparkWrapper implements SmartMotorController {
 
     protected double calculateFF(double setpoint, double acceleration) {
         double source = switch (ffController.getControlMode()) {
-            case LINEAR_POSITION, ANGULAR_POSITION -> get(UnifiedControlMode.POSITION);
-            case LINEAR_VELOCITY, ANGULAR_VELOCITY -> get(UnifiedControlMode.VELOCITY);
+            case LINEAR_POSITION, ANGULAR_POSITION -> get(SetpointType.POSITION);
+            case LINEAR_VELOCITY, ANGULAR_VELOCITY -> get(SetpointType.VELOCITY);
         };
         return ffController.calculate(source, setpoint, acceleration);
-    }
-
-    protected boolean useFF(UnifiedControlMode controlMode) {
-        return switch (controlMode) {
-            case CURRENT, DUTY_CYCLE, VOLTAGE -> false;
-            case POSITION, VELOCITY, TRAPEZOID_PROFILE -> true;
-        };
     }
 
     @Override
@@ -182,15 +176,17 @@ public class SparkWrapper implements SmartMotorController {
         return changeSettings(c -> c.encoder.velocityConversionFactor(factor));
     }
 
-    public void set(UnifiedControlMode controlMode, double setpoint, double acceleration) {
-        double ff = useFF(controlMode) ? calculateFF(setpoint, acceleration) : 0;
-        checkStatus(sparkMax.getClosedLoopController().setSetpoint(setpoint, controlMode.toSparkControlType(),
+    @Override
+    public void set(SetpointType setpointType, double setpoint) {
+        double ff = calculateFF(setpoint, 0);
+        checkStatus(sparkMax.getClosedLoopController().setSetpoint(setpoint, setpointType.toSparkControlType(),
                 ClosedLoopSlot.kSlot0, ff), "set motor setpoint");
     }
 
     @Override
-    public void set(UnifiedControlMode controlMode, double setpoint) {
-        set(controlMode, setpoint, 0);
+    public void set(ControlType controlType, double setpoint) {
+        checkStatus(sparkMax.getClosedLoopController().setSetpoint(setpoint, controlType.toSparkControlType(),
+                ClosedLoopSlot.kSlot0), "set motor setpoint");
     }
 
     @Override
@@ -199,13 +195,19 @@ public class SparkWrapper implements SmartMotorController {
     }
 
     @Override
-    public double get(UnifiedControlMode controlMode) {
-        return switch (controlMode) {
-            case TRAPEZOID_PROFILE, POSITION -> sparkMax.getEncoder().getPosition();
-            case VELOCITY -> sparkMax.getEncoder().getVelocity();
-            case CURRENT -> sparkMax.getOutputCurrent();
+    public double get(ControlType controlType) {
+        return switch (controlType) {
             case DUTY_CYCLE -> sparkMax.getAppliedOutput();
             case VOLTAGE -> sparkMax.getAppliedOutput() * sparkMax.getBusVoltage();
+        };
+    }
+
+    @Override
+    public double get(SetpointType setpointType) {
+        return switch (setpointType) {
+            case CURRENT -> sparkMax.getOutputCurrent();
+            case TRAPEZOID_PROFILE, POSITION -> sparkMax.getEncoder().getPosition();
+            case VELOCITY -> sparkMax.getEncoder().getVelocity();
         };
     }
 

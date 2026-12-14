@@ -11,7 +11,8 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
-import spikeslib.motors.unified.UnifiedControlMode;
+import spikeslib.motors.unified.ControlType;
+import spikeslib.motors.unified.SetpointType;
 import spikeslib.motors.unified.UnifiedIdleMode;
 
 import java.util.function.Consumer;
@@ -152,8 +153,13 @@ public class TalonFXWrapper implements SmartMotorController {
     }
 
     @Override
-    public void set(UnifiedControlMode controlMode, double setpoint) {
-        talonFX.setControl(controlMode.toTalonFXRequest(setpoint));
+    public void set(SetpointType setpointType, double setpoint) {
+        talonFX.setControl(setpointType.toTalonFXRequest(setpoint));
+    }
+
+    @Override
+    public void set(ControlType controlType, double setpoint) {
+        talonFX.setControl(controlType.toTalonFXRequest(setpoint));
     }
 
     public void follow(TalonFXWrapper master, boolean opposeLeader) {
@@ -171,11 +177,17 @@ public class TalonFXWrapper implements SmartMotorController {
     }
 
     @Override
-    public double get(UnifiedControlMode controlMode) {
+    public double get(ControlType controlMode) {
         return switch (controlMode) {
-            case CURRENT -> talonFX.getTorqueCurrent().getValueAsDouble();
             case DUTY_CYCLE -> talonFX.get();
             case VOLTAGE -> talonFX.getMotorVoltage().getValueAsDouble();
+        };
+    }
+
+    @Override
+    public double get(SetpointType setpointType) {
+        return switch (setpointType) {
+            case CURRENT -> talonFX.getTorqueCurrent().getValueAsDouble();
             case TRAPEZOID_PROFILE, POSITION -> talonFX.getPosition().getValueAsDouble();
             case VELOCITY -> talonFX.getVelocity().getValueAsDouble();
         };

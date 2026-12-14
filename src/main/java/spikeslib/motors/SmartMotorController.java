@@ -1,11 +1,11 @@
 package spikeslib.motors;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.motorcontrol.MotorController;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
-import spikeslib.motors.unified.UnifiedControlMode;
+import spikeslib.motors.unified.ControlType;
+import spikeslib.motors.unified.SetpointType;
 import spikeslib.motors.unified.UnifiedIdleMode;
 
 public interface SmartMotorController {
@@ -37,13 +37,18 @@ public interface SmartMotorController {
 
     void setEncoderPosition(double encoderPosition);
 
-    void set(UnifiedControlMode controlMode, double setpoint);
+    // TODO - consider renaming the two "set" and "get" methods differently
+    void set(SetpointType controlMode, double setpoint);
+
+    void set(ControlType controlMode, double setpoint);
 
     void stopMotor();
 
-    double get(UnifiedControlMode controlMode);
+    double get(ControlType controlMode);
 
-    default boolean atSetpoint(UnifiedControlMode controlMode, double tolerance, double setpoint) {
+    double get(SetpointType controlMode);
+
+    default boolean atSetpoint(SetpointType controlMode, double tolerance, double setpoint) {
         return MathUtil.isNear(setpoint, get(controlMode), tolerance);
     }
 }

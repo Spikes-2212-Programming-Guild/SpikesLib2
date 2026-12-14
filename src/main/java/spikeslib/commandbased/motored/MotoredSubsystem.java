@@ -6,7 +6,8 @@ import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
 import spikeslib.motors.SmartMotorController;
 import spikeslib.motors.SmartMotorControllerGroup;
-import spikeslib.motors.unified.UnifiedControlMode;
+import spikeslib.motors.unified.ControlType;
+import spikeslib.motors.unified.SetpointType;
 
 public class MotoredSubsystem extends DashboardSubsystem {
 
@@ -28,11 +29,19 @@ public class MotoredSubsystem extends DashboardSubsystem {
         smartMotorControllerGroup.setClosedLoopSettings(pidSettings, ffSettings, trapezoidSettings);
     }
 
-    public void set(UnifiedControlMode controlMode, double setpoint) {
+    public void set(SetpointType controlMode, double setpoint) {
         smartMotorControllerGroup.set(controlMode, setpoint);
     }
 
-    public double get(UnifiedControlMode controlMode) {
+    public void set(ControlType controlMode, double setpoint) {
+        smartMotorControllerGroup.set(controlMode, setpoint);
+    }
+
+    public double get(SetpointType controlMode) {
+        return smartMotorControllerGroup.get(controlMode);
+    }
+
+    public double get(ControlType controlMode) {
         return smartMotorControllerGroup.get(controlMode);
     }
 
@@ -40,7 +49,7 @@ public class MotoredSubsystem extends DashboardSubsystem {
         smartMotorControllerGroup.stopMotor();
     }
 
-    public boolean atSetpoint(UnifiedControlMode controlMode, double tolerance, double setpoint) {
+    public boolean atSetpoint(SetpointType controlMode, double tolerance, double setpoint) {
         return smartMotorControllerGroup.atSetpoint(controlMode, tolerance, setpoint);
     }
 }
