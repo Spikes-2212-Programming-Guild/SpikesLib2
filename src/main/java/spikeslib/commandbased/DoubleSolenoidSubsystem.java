@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj2.command.Subsystem;
  * @author Camellia Lami
  * @see DashboardSubsystem
  */
+@Deprecated(since = "2024", forRemoval = false)
 public class DoubleSolenoidSubsystem extends DashboardSubsystem {
 
     private final DoubleSolenoid doubleSolenoid;
