@@ -37,8 +37,11 @@ public class MotoredSubsystem extends DashboardSubsystem {
         smartMotorControllerGroup.set(controlMode, setpoint);
     }
 
-    public double get(SetpointType controlMode) {
-        return smartMotorControllerGroup.get(controlMode);
+    /**
+     * @return the current source depending on the control mode (i.e. velocity, position)
+     */
+    public double get(SetpointType setpointType) {
+        return smartMotorControllerGroup.get(setpointType);
     }
 
     public double get(ControlType controlMode) {
