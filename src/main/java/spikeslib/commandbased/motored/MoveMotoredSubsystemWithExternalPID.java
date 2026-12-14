@@ -62,6 +62,7 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
     }
 
     public boolean isFinished() {
+        if (super.isFinished()) return true;
         if (MathUtil.isNear(setpoint.get(), source.get(), setpointSettings.get().tolerance())) {
             lastTimeNotOnTarget = Timer.getFPGATimestamp();
             return false;

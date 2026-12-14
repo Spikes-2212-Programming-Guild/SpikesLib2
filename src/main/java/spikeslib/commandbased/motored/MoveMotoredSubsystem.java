@@ -29,6 +29,11 @@ public class MoveMotoredSubsystem extends Command {
     }
 
     @Override
+    public boolean isFinished() {
+        return !subsystem.canMove();
+    }
+
+    @Override
     public void end(boolean interrupted) {
         subsystem.stop();
     }

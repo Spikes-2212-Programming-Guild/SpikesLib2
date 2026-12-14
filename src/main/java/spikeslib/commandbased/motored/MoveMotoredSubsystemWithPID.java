@@ -54,6 +54,7 @@ public class MoveMotoredSubsystemWithPID extends Command {
     }
 
     public boolean isFinished() {
+        if (super.isFinished()) return true;
         if (!subsystem.atSetpoint(setpointType, setpointSettings.get().tolerance(), setpoint.get())) {
             lastTimeNotOnTarget = Timer.getFPGATimestamp();
             return false;
