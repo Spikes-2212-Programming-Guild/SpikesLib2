@@ -29,23 +29,33 @@ public class MotoredSubsystem extends DashboardSubsystem {
         smartMotorControllerGroup.setClosedLoopSettings(pidSettings, ffSettings, trapezoidSettings);
     }
 
+    /**
+     * sets the current setpoint depending on the setpoint type (i.e. velocity, position)
+     */
     public void set(SetpointType controlMode, double setpoint) {
         smartMotorControllerGroup.set(controlMode, setpoint);
     }
 
-    public void set(ControlType controlMode, double setpoint) {
-        smartMotorControllerGroup.set(controlMode, setpoint);
+    /**
+     * sets the current setpoint depending on the control type (i.e. voltage, duty cycle)
+     */
+    public void set(ControlType controlType, double setpoint) {
+        smartMotorControllerGroup.set(controlType, setpoint);
     }
 
     /**
-     * @return the current source depending on the control mode (i.e. velocity, position)
+     * @return the current source depending on the setpoint type (i.e. velocity, position)
      */
     public double get(SetpointType setpointType) {
         return smartMotorControllerGroup.get(setpointType);
     }
 
-    public double get(ControlType controlMode) {
-        return smartMotorControllerGroup.get(controlMode);
+
+    /**
+     * @return the current source depending on the control type (i.e. voltage, duty cycle)
+     */
+    public double get(ControlType controlType) {
+        return smartMotorControllerGroup.get(controlType);
     }
 
     public void stop() {

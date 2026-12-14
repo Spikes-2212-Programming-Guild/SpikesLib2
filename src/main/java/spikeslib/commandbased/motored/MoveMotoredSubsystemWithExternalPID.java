@@ -40,7 +40,7 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
                                                Supplier<FFSettings> ffSettings,
                                                Supplier<TrapezoidProfileSettings> trapezoidSettings,
                                                Supplier<SetpointSettings> setpointSettings) {
-        this(subsystem, ControlType.DUTY_CYCLE, setpoint, source, pidSettings, ffSettings, trapezoidSettings,
+        this(subsystem, ControlType.VOLTAGE, setpoint, source, pidSettings, ffSettings, trapezoidSettings,
                 setpointSettings);
     }
 
