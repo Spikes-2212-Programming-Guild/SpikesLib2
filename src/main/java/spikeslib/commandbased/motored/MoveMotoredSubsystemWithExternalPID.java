@@ -44,6 +44,14 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
                 setpointSettings);
     }
 
+    public MoveMotoredSubsystemWithExternalPID(MotoredSubsystem subsystem, Supplier<Double> setpoint,
+                                               Supplier<Double> source, Supplier<PIDSettings> pidSettings,
+                                               Supplier<FFSettings> ffSettings,
+                                               Supplier<SetpointSettings> setpointSettings) {
+        this(subsystem, setpoint, source, pidSettings, ffSettings,
+                () -> TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS, setpointSettings);
+    }
+
     @Override
     public void initialize() {
         updateClosedLoopSettings();
@@ -52,7 +60,7 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
 
     @Override
     public void execute() {
-        super.execute();
+        subsystem.set(controlType, setpoint.get());
         updateClosedLoopSettings();
     }
 
@@ -62,7 +70,7 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
     }
 
     public boolean isFinished() {
-        if (super.isFinished()) return true;
+        if (!subsystem.canMove()) return true;
         if (MathUtil.isNear(setpoint.get(), source.get(), setpointSettings.get().tolerance())) {
             lastTimeNotOnTarget = Timer.getFPGATimestamp();
             return false;

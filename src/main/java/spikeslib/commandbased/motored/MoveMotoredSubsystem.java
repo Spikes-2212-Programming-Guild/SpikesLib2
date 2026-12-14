@@ -5,6 +5,12 @@ import spikeslib.motors.unified.ControlType;
 
 import java.util.function.Supplier;
 
+/**
+ * A command that moves a MotoredSubsystem with a control type (i.e. Voltage, DutyCycle) and setpoint
+ * <p>
+ * it only stops when canMove() is false (the default is always true, can be overloaded)
+ * and it stops the subsystem when the command ends
+ */
 public class MoveMotoredSubsystem extends Command {
 
     protected final MotoredSubsystem subsystem;

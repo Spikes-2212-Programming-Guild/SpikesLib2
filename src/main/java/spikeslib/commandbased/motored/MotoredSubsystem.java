@@ -37,7 +37,6 @@ public class MotoredSubsystem extends DashboardSubsystem {
      * sets the current setpoint depending on the setpoint type (i.e. velocity, position)
      */
     public void set(SetpointType controlMode, double setpoint) {
-        if (!canMove()) return;
         smartMotorControllerGroup.set(controlMode, setpoint);
     }
 
@@ -45,7 +44,6 @@ public class MotoredSubsystem extends DashboardSubsystem {
      * sets the current setpoint depending on the control type (i.e. voltage, duty cycle)
      */
     public void set(ControlType controlType, double setpoint) {
-        if (!canMove()) return;
         smartMotorControllerGroup.set(controlType, setpoint);
     }
 
