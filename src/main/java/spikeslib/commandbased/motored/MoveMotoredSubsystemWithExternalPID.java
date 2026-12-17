@@ -77,4 +77,9 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
         }
         return Timer.getFPGATimestamp() - lastTimeNotOnTarget >= setpointSettings.get().waitTime();
     }
+
+    @Override
+    public void end(boolean interrupted) {
+        subsystem.stop();
+    }
 }
