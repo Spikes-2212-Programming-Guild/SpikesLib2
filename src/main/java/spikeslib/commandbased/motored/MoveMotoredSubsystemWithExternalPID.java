@@ -1,6 +1,5 @@
 package spikeslib.commandbased.motored;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.Timer;
 import spikeslib.control.*;
@@ -47,6 +46,16 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
     public MoveMotoredSubsystemWithExternalPID(MotoredSubsystem subsystem, Supplier<Double> setpoint,
                                                Supplier<Double> source, Supplier<PIDSettings> pidSettings,
                                                Supplier<FFSettings> ffSettings,
+                                               Supplier<TrapezoidProfileSettings> trapezoidSettings,
+                                               Supplier<SetpointSettings> setpointSettings,
+                                               double minimumInput, double maximumInput) {
+        this(subsystem, setpoint, source, pidSettings, ffSettings, trapezoidSettings, setpointSettings);
+        pidController.enableContinuousInput(minimumInput, maximumInput);
+    }
+
+    public MoveMotoredSubsystemWithExternalPID(MotoredSubsystem subsystem, Supplier<Double> setpoint,
+                                               Supplier<Double> source, Supplier<PIDSettings> pidSettings,
+                                               Supplier<FFSettings> ffSettings,
                                                Supplier<SetpointSettings> setpointSettings) {
         this(subsystem, setpoint, source, pidSettings, ffSettings,
                 () -> TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS, setpointSettings);
@@ -60,8 +69,14 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
 
     @Override
     public void execute() {
-        subsystem.set(controlType, setpoint.get());
+        subsystem.set(controlType, calculatePIDAndFFValues());
         updateClosedLoopSettings();
+    }
+
+    protected double calculatePIDAndFFValues() {
+        double pid = pidController.calculate(source.get(), setpoint.get());
+        double ff = ffController.calculate(source.get(), setpoint.get());
+        return pid + ff;
     }
 
     protected void updateClosedLoopSettings() {
@@ -71,7 +86,7 @@ public class MoveMotoredSubsystemWithExternalPID extends MoveMotoredSubsystem {
 
     public boolean isFinished() {
         if (!subsystem.canMove()) return true;
-        if (MathUtil.isNear(setpoint.get(), source.get(), setpointSettings.get().tolerance())) {
+        if (Math.abs(pidController.getError()) <= setpointSettings.get().tolerance()) {
             lastTimeNotOnTarget = Timer.getFPGATimestamp();
             return false;
         }
