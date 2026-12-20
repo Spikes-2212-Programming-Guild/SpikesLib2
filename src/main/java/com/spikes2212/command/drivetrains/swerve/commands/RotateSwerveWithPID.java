@@ -11,7 +11,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import java.util.function.Supplier;
 
 /**
- * A command that rotates a YAGSL-backed {@link SwerveDrivetrain} to a target heading (degrees)
+ * A command that rotates a YAGSL/YAMS-backed {@link SwerveDrivetrain} to a target heading (degrees)
  * using closed-loop PID and feedforward control while optionally translating.
  *
  * @see SwerveDrivetrain
@@ -21,7 +21,7 @@ public class RotateSwerveWithPID extends Command {
     private static final double MIN_ANGLE_DEGREES = -180.0;
     private static final double MAX_ANGLE_DEGREES = 180.0;
     private static final double DEFAULT_TRANSLATION_SPEED = 0.0;
-    private static final boolean DEFAULT_OPEN_LOOP = false;
+    private static final double INITIAL_TIME_SECONDS = 0.0;
 
     protected final PIDSettings pidSettings;
     protected final FeedForwardSettings ffSettings;
@@ -30,7 +30,6 @@ public class RotateSwerveWithPID extends Command {
     protected final Supplier<Double> xSpeed;
     protected final Supplier<Double> ySpeed;
     protected final boolean isFieldRelative;
-    protected final boolean isOpenLoop;
 
     private final SwerveDrivetrain drivetrain;
     private final Supplier<Double> setpoint;
@@ -38,47 +37,8 @@ public class RotateSwerveWithPID extends Command {
     protected double lastTimeNotOnTarget;
 
     /**
-     * Constructs a {@link RotateSwerveWithPID} command with explicit field-relative and open-loop flags.
+     * Constructs a {@link RotateSwerveWithPID} command with an explicit field-relative flag.
      * PID/FF gains should output angular velocity in rad/s from heading error in degrees.
-     *
-     * @param drivetrain      the swerve drivetrain this command operates on
-     * @param setpoint        desired heading angle supplier in degrees
-     * @param xSpeed          forward speed supplier (m/s)
-     * @param ySpeed          leftward speed supplier (m/s)
-     * @param pidSettings     PID settings for heading control
-     * @param ffSettings      feedforward settings for heading control
-     * @param isFieldRelative whether translation speeds are field-relative
-     * @param isOpenLoop      whether drive motors run open-loop
-     */
-    public RotateSwerveWithPID(SwerveDrivetrain drivetrain,
-                               Supplier<Double> setpoint,
-                               Supplier<Double> xSpeed,
-                               Supplier<Double> ySpeed,
-                               PIDSettings pidSettings,
-                               FeedForwardSettings ffSettings,
-                               boolean isFieldRelative,
-                               boolean isOpenLoop) {
-        addRequirements(drivetrain);
-        this.drivetrain = drivetrain;
-        this.setpoint = setpoint;
-        this.pidSettings = pidSettings;
-        this.ffSettings = ffSettings;
-        this.xSpeed = xSpeed;
-        this.ySpeed = ySpeed;
-        this.isFieldRelative = isFieldRelative;
-        this.isOpenLoop = isOpenLoop;
-
-        this.pidController = new PIDController(pidSettings.getkP(), pidSettings.getkI(), pidSettings.getkD());
-        this.pidController.setIZone(pidSettings.getIZone());
-        this.pidController.setTolerance(pidSettings.getTolerance());
-        this.pidController.enableContinuousInput(MIN_ANGLE_DEGREES, MAX_ANGLE_DEGREES);
-
-        this.ffController = new FeedForwardController(ffSettings);
-        this.lastTimeNotOnTarget = 0.0;
-    }
-
-    /**
-     * Constructs a closed-loop {@link RotateSwerveWithPID} command.
      *
      * @param drivetrain      the swerve drivetrain this command operates on
      * @param setpoint        desired heading angle supplier in degrees
@@ -95,11 +55,26 @@ public class RotateSwerveWithPID extends Command {
                                PIDSettings pidSettings,
                                FeedForwardSettings ffSettings,
                                boolean isFieldRelative) {
-        this(drivetrain, setpoint, xSpeed, ySpeed, pidSettings, ffSettings, isFieldRelative, DEFAULT_OPEN_LOOP);
+        addRequirements(drivetrain);
+        this.drivetrain = drivetrain;
+        this.setpoint = setpoint;
+        this.pidSettings = pidSettings;
+        this.ffSettings = ffSettings;
+        this.xSpeed = xSpeed;
+        this.ySpeed = ySpeed;
+        this.isFieldRelative = isFieldRelative;
+
+        this.pidController = new PIDController(pidSettings.getkP(), pidSettings.getkI(), pidSettings.getkD());
+        this.pidController.setIZone(pidSettings.getIZone());
+        this.pidController.setTolerance(pidSettings.getTolerance());
+        this.pidController.enableContinuousInput(MIN_ANGLE_DEGREES, MAX_ANGLE_DEGREES);
+
+        this.ffController = new FeedForwardController(ffSettings);
+        this.lastTimeNotOnTarget = INITIAL_TIME_SECONDS;
     }
 
     /**
-     * Constructs a robot-relative, closed-loop {@link RotateSwerveWithPID} command.
+     * Constructs a robot-relative {@link RotateSwerveWithPID} command.
      *
      * @param drivetrain  the swerve drivetrain this command operates on
      * @param setpoint    desired heading angle supplier in degrees
@@ -114,7 +89,7 @@ public class RotateSwerveWithPID extends Command {
                                Supplier<Double> ySpeed,
                                PIDSettings pidSettings,
                                FeedForwardSettings ffSettings) {
-        this(drivetrain, setpoint, xSpeed, ySpeed, pidSettings, ffSettings, false, DEFAULT_OPEN_LOOP);
+        this(drivetrain, setpoint, xSpeed, ySpeed, pidSettings, ffSettings, false);
     }
 
     /**
@@ -136,8 +111,7 @@ public class RotateSwerveWithPID extends Command {
                 () -> DEFAULT_TRANSLATION_SPEED,
                 pidSettings,
                 ffSettings,
-                false,
-                DEFAULT_OPEN_LOOP
+                false
         );
     }
 
@@ -164,7 +138,7 @@ public class RotateSwerveWithPID extends Command {
         double rotationOutput = pidController.calculate(currentAngle, targetAngle)
                 + ffController.calculate(currentAngle, targetAngle);
 
-        drivetrain.drive(xSpeed.get(), ySpeed.get(), rotationOutput, isFieldRelative, isOpenLoop);
+        drivetrain.drive(xSpeed.get(), ySpeed.get(), rotationOutput, isFieldRelative);
     }
 
     /**
