@@ -1,7 +1,7 @@
 package spikeslib.commandbased.motored;
 
 import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
+import spikeslib.commandbased.TelemetryCommand;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.SetpointSettings;
@@ -16,7 +16,7 @@ import java.util.function.Supplier;
  * A command that moves a MotoredSubsystem using a closed control loop on the motor controllers
  * it gets a setpoint and a setpoint type (i.e. Velocity, Position)
  */
-public class MoveMotoredSubsystemWithPID extends Command {
+public class MoveMotoredSubsystemWithPID extends TelemetryCommand {
 
     protected final MotoredSubsystem subsystem;
     protected final SetpointType setpointType;
@@ -27,11 +27,12 @@ public class MoveMotoredSubsystemWithPID extends Command {
     protected final Supplier<SetpointSettings> setpointSettings;
     private double lastTimeNotOnTarget;
 
-    public MoveMotoredSubsystemWithPID(MotoredSubsystem subsystem, SetpointType setpointType,
+    public MoveMotoredSubsystemWithPID(String commandName, MotoredSubsystem subsystem, SetpointType setpointType,
                                        Supplier<Double> setpoint, Supplier<PIDSettings> pidSettings,
                                        Supplier<FFSettings> ffSettings,
                                        Supplier<TrapezoidProfileSettings> trapezoidSettings,
                                        Supplier<SetpointSettings> setpointSettings) {
+        super(commandName);
         addRequirements(subsystem);
         this.subsystem = subsystem;
         this.setpointType = setpointType;
@@ -42,16 +43,17 @@ public class MoveMotoredSubsystemWithPID extends Command {
         this.setpointSettings = setpointSettings;
     }
 
-    public MoveMotoredSubsystemWithPID(MotoredSubsystem subsystem, SetpointType setpointType,
+    public MoveMotoredSubsystemWithPID(String commandName, MotoredSubsystem subsystem, SetpointType setpointType,
                                        Supplier<Double> setpoint, Supplier<PIDSettings> pidSettings,
                                        Supplier<FFSettings> ffSettings,
                                        Supplier<SetpointSettings> setpointSettings) {
-        this(subsystem, setpointType, setpoint, pidSettings, ffSettings,
+        this(commandName, subsystem, setpointType, setpoint, pidSettings, ffSettings,
                 () -> TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS, setpointSettings);
     }
 
     @Override
     public void initialize() {
+        super.initialize();
         updateClosedLoopSettings();
         lastTimeNotOnTarget = Timer.getFPGATimestamp();
     }
@@ -77,6 +79,7 @@ public class MoveMotoredSubsystemWithPID extends Command {
 
     @Override
     public void end(boolean interrupted) {
+        super.end(interrupted);
         subsystem.stop();
     }
 }

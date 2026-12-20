@@ -16,6 +16,7 @@ public abstract class DashboardSubsystem extends SubsystemBase {
     protected final boolean updateNamespace;
 
     public DashboardSubsystem(String namespaceName, boolean updateNamespace) {
+        super(namespaceName);
         this.namespace = new RootNamespace(namespaceName);
         this.updateNamespace = updateNamespace;
     }
