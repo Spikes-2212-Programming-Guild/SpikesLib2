@@ -137,11 +137,11 @@ public class FFController {
             }
             case ANGULAR_POSITION -> {
                 kSValue = kS * Math.signum(setpoint - source);
-                kGValue = kG * Math.cos(source);
+                kGValue = kG * Math.cos(Math.toRadians(source));
             }
             case ANGULAR_VELOCITY -> {
                 kSValue = kS * Math.signum(setpoint);
-                kGValue = kG * Math.cos(source);
+                kGValue = kG * Math.cos(Math.toRadians(source));
             }
         }
         return kSValue + kV * setpoint + kA * acceleration + kGValue;
