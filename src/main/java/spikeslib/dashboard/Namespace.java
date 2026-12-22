@@ -5,10 +5,7 @@ import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.struct.Struct;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import spikeslib.control.FFSettings;
-import spikeslib.control.PIDSettings;
-import spikeslib.control.SetpointSettings;
-import spikeslib.control.TrapezoidProfileSettings;
+import spikeslib.control.*;
 
 import java.util.function.Supplier;
 
@@ -251,6 +248,19 @@ public interface Namespace {
         Supplier<Double> waitTime = child.addTunableDouble(
                 name + " wait time", initialSettings.waitTime());
         return () -> new SetpointSettings(tolerance.get(), waitTime.get());
+    }
+
+    /**
+     * Creates a child namespace containing tunable Closed Loop Settings.
+     *
+     * @return a supplier of the current settings
+     */
+    default Supplier<ClosedLoopSettings> addClosedLoopNamespace(ClosedLoopSettings initialSettings) {
+        Supplier<PIDSettings> pidSettings = addPIDNamespace("pid", initialSettings.pidSettings());
+        Supplier<FFSettings> ffSettings = addFFNamespace("ff", initialSettings.ffSettings());
+        Supplier<SetpointSettings> setpointSettings = addSetpointNamespace("setpoint settings",
+                initialSettings.setpointSettings());
+        return () -> new ClosedLoopSettings(pidSettings.get(), ffSettings.get(), setpointSettings.get());
     }
 
     /**

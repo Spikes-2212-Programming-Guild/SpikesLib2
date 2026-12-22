@@ -52,21 +52,21 @@ public class MoveMotoredSubsystemWithExternalPID extends TelemetryCommand {
     }
 
     public MoveMotoredSubsystemWithExternalPID(String commandName, MotoredSubsystem subsystem,
-                                               Supplier<Double> setpoint, Supplier<Double> source,
-                                               Supplier<PIDSettings> pidSettings, Supplier<FFSettings> ffSettings,
-                                               Supplier<TrapezoidProfileSettings> trapezoidSettings,
-                                               Supplier<SetpointSettings> setpointSettings,
-                                               double minimumInput, double maximumInput) {
-        this(commandName, subsystem, setpoint, source, pidSettings, ffSettings, trapezoidSettings, setpointSettings);
-        pidController.enableContinuousInput(minimumInput, maximumInput);
+                                               ControlType controlType, Supplier<Double> setpoint,
+                                               Supplier<Double> source,
+                                               Supplier<ClosedLoopSettings> closedLoopSettings) {
+        this(commandName, subsystem, controlType, setpoint, source, () -> closedLoopSettings.get().pidSettings(),
+                () -> closedLoopSettings.get().ffSettings(),
+                () -> TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS,
+                () -> closedLoopSettings.get().setpointSettings());
     }
 
     public MoveMotoredSubsystemWithExternalPID(String commandName, MotoredSubsystem subsystem,
-                                               Supplier<Double> setpoint, Supplier<Double> source,
-                                               Supplier<PIDSettings> pidSettings, Supplier<FFSettings> ffSettings,
-                                               Supplier<SetpointSettings> setpointSettings) {
-        this(commandName, subsystem, setpoint, source, pidSettings, ffSettings,
-                () -> TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS, setpointSettings);
+                                               ControlType controlType, Supplier<Double> setpoint,
+                                               Supplier<Double> source, Supplier<ClosedLoopSettings> closedLoopSettings,
+                                               double minimumInput, double maximumInput) {
+        this(commandName, subsystem, controlType, setpoint, source, closedLoopSettings);
+        pidController.enableContinuousInput(minimumInput, maximumInput);
     }
 
     @Override

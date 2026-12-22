@@ -2,10 +2,7 @@ package spikeslib.commandbased.motored;
 
 import edu.wpi.first.wpilibj.Timer;
 import spikeslib.commandbased.TelemetryCommand;
-import spikeslib.control.FFSettings;
-import spikeslib.control.PIDSettings;
-import spikeslib.control.SetpointSettings;
-import spikeslib.control.TrapezoidProfileSettings;
+import spikeslib.control.*;
 import spikeslib.motors.unified.SetpointType;
 
 import java.util.function.Supplier;
@@ -49,6 +46,14 @@ public class MoveMotoredSubsystemWithPID extends TelemetryCommand {
                                        Supplier<SetpointSettings> setpointSettings) {
         this(commandName, subsystem, setpointType, setpoint, pidSettings, ffSettings,
                 () -> TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS, setpointSettings);
+    }
+
+    public MoveMotoredSubsystemWithPID(String commandName, MotoredSubsystem subsystem, SetpointType setpointType,
+                                       Supplier<Double> setpoint, Supplier<ClosedLoopSettings> closedLoopSettings) {
+        this(commandName, subsystem, setpointType, setpoint, () -> closedLoopSettings.get().pidSettings(),
+                () -> closedLoopSettings.get().ffSettings(),
+                () -> TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS,
+                () -> closedLoopSettings.get().setpointSettings());
     }
 
     @Override

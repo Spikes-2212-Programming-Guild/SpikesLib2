@@ -1,6 +1,7 @@
 package spikeslib.commandbased.motored;
 
 import spikeslib.commandbased.DashboardSubsystem;
+import spikeslib.control.ClosedLoopSettings;
 import spikeslib.control.FFSettings;
 import spikeslib.control.PIDSettings;
 import spikeslib.control.TrapezoidProfileSettings;
@@ -29,6 +30,11 @@ public class MotoredSubsystem extends DashboardSubsystem {
         smartMotorControllerGroup.setClosedLoopSettings(pidSettings, ffSettings, trapezoidSettings);
     }
 
+    public void setClosedLoopSettings(ClosedLoopSettings closedLoopSettings) {
+        setClosedLoopSettings(closedLoopSettings.pidSettings(),
+                closedLoopSettings.ffSettings(), TrapezoidProfileSettings.EMPTY_TRAPEZOID_PROFILE_SETTINGS);
+    }
+
     public boolean canMove() {
         return true;
     }
@@ -54,7 +60,6 @@ public class MotoredSubsystem extends DashboardSubsystem {
         return smartMotorControllerGroup.get(setpointType);
     }
 
-
     /**
      * @return the current source depending on the control type (i.e. voltage, duty cycle)
      */
@@ -66,7 +71,7 @@ public class MotoredSubsystem extends DashboardSubsystem {
         smartMotorControllerGroup.stopMotor();
     }
 
-    public boolean atSetpoint(SetpointType controlMode, double tolerance, double setpoint) {
-        return smartMotorControllerGroup.atSetpoint(controlMode, tolerance, setpoint);
+    public boolean atSetpoint(SetpointType setpointType, double tolerance, double setpoint) {
+        return smartMotorControllerGroup.atSetpoint(setpointType, tolerance, setpoint);
     }
 }
