@@ -48,10 +48,6 @@ public class PigeonWrapper implements Gyro {
         calibrate(0);
     }
 
-    @Override
-    public void update(double dtSeconds) {
-    }
-
     /**
      * @return the X axis from the gyro
      */
